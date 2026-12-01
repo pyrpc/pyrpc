@@ -13,6 +13,8 @@
         "error-handling",
         "architecture",
         "faq",
-        "further-reading"
+        "further-reading",
+        "---Workflow---",
+        "ci"
     ]
 }
