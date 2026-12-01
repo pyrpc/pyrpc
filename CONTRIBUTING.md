@@ -106,7 +106,7 @@ Open a draft PR early if you want feedback mid-flight. Mark "Ready for review" w
 
 Merging into `main` requires the `Test` workflow jobs to pass. Branch protection requires the `test-python` and `test-ts` checks (matched by check-run job name, not `Test / <job>`). The Python suite itself runs as a `test-python-matrix` job (OS x Python version); the plain `test-python` job is an aggregate gate over it, which is what keeps the protected name stable no matter how the matrix expands. If you rename or restructure jobs in `test.yml`, keep that pattern or update the branch-protection required checks to match exactly, otherwise every PR will silently fail to merge.
 
-The same workflow also runs these informational (non-required) jobs: `lint-docs`, `lint-python` (ruff), `typecheck-python` (mypy), `coverage`, `examples-smoke`, and `docs-code`. Treat red as a review blocker even where protection does not.
+The same workflow also runs these informational (non-required) jobs: `lint-agents`, `lint-docs`, `lint-python` (ruff), `typecheck-python` (mypy), `coverage`, `examples-smoke`, and `docs-code`. Treat red as a review blocker even where protection does not.
 
 ### Quality gates (local equivalents)
 
@@ -129,6 +129,30 @@ Notes for contributors:
 - Docs fences: every ```python block is syntax-checked; blocks marked ```python test are executed in CI and must be self-contained. Pseudo-code must opt out explicitly with ```python nocheck.
 - Dependency updates come from Dependabot (pip/npm/docs/actions, weekly, grouped minor+patch).
 
+## Agent and DX docs
+
+This repo keeps machine-facing instructions next to the human ones, with one source of truth per topic:
+
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | One-line root discovery pointer for agents that only read a root instruction file |
+| `.agents/AGENTS.md` | Repository facts: setup, commands, constraints, and which skill to load |
+| `.agents/skills/<name>/SKILL.md` and nearby reference files | Task-scoped procedures and supporting material for work that is easy to get wrong |
+| `.agents/skills/dx-review/SKILL.md` | The product DX bar, simplification test, and API review process |
+| `PYRPC.md` | Architecture, invariants, and the product thesis |
+
+`.agents/AGENTS.md` is a router, not a second handbook. Add facts that apply to nearly every task there; add a procedure to a skill; add a product rule to `PYRPC.md`, `ROADMAP.md`, or the DX review skill. If you change a stated rule, change it in one place and link to it from the others.
+
+Validate the set before pushing:
+
+```bash
+python3 scripts/check_agent_docs.py
+```
+
+This checks skill frontmatter, that every skill is listed in `.agents/AGENTS.md`, and that repository paths cited in these files still exist. It runs in CI as `lint-agents`.
+
+Prefer a check over a reminder. When a rule is repeatedly missed and can be verified mechanically, extend `scripts/check_agent_docs.py` or another validator instead of adding more prose.
+
 Approvals are not enforced by branch protection, but maintainers review contributor PRs and may ask for changes before merging.
 
 ## What gets merged faster
@@ -136,6 +160,7 @@ Approvals are not enforced by branch protection, but maintainers review contribu
 - Clear problem statement
 - Small, focused diff
 - Follows existing patterns (read 2-3 nearby files before writing yours)
+- Public API changes follow `.agents/skills/dx-review/SKILL.md`
 - All type-checks / lints / tests pass
 - Manual testing notes describing the steps you took
 
@@ -146,6 +171,7 @@ Approvals are not enforced by branch protection, but maintainers review contribu
 - New dependencies without justification
 - Breaking changes without migration notes
 - Incidental reformatting unrelated to the change
+- A new flag, config key, or command that adds a step to the default path without a DX rationale
 - AI-generated code that obviously wasn't read by the author
 
 ## Code style
