@@ -40,7 +40,8 @@ decision.
   an internal module to make a test pass.
 
 When dependencies change, load `.agents/skills/dependency-maintenance/SKILL.md`
-and classify each entry with `manifest-roles.md`. Do not invent a second
+and classify each entry with
+`.agents/skills/dependency-maintenance/manifest-roles.md`. Do not invent a second
 dependency policy here.
 
 ## 3. Register every surface
