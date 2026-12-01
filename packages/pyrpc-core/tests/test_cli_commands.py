@@ -93,6 +93,23 @@ def test_cli_codegen_module():
     mock_save.assert_called_once_with(schemas, mock.ANY)
 
 
+def test_codegen_schema_keeps_procedure_kinds():
+    """Regression: the codegen dict path dropped `kind`, so every mutation was
+    written as a query and `pyrpc check` reported the file as stale forever."""
+    @rpc.mutation
+    def create_thing(name: str) -> str:
+        return name
+
+    with mock.patch("pyrpc_core.cli._import_module"):
+        schema = cli_mod._extract_schema_from_module("anything")
+
+    assert schema["create_thing"]["kind"] == "mutation"
+
+    from pyrpc_codegen import generate_typescript_client
+    content = generate_typescript_client(schema)
+    assert 'create_thing: "mutation"' in content
+
+
 def test_cli_codegen_custom_client(tmp_path):
     schemas = {"ping": {"name": "ping", "parameters": [], "return_type": "str", "return_schema": {}, "doc": ""}}
     out = str(tmp_path / "custom")
