@@ -1,0 +1,52 @@
+name: Retry abandoned runners
+
+# GitHub occasionally assigns a hosted runner to a job and never starts it: the
+# job is cancelled after 15 minutes with no step recorded and no log. That is
+# infrastructure, not a test failure, but it still takes the aggregate
+# "test-python" gate down and blocks the pull request. Rerunning is the only
+# remedy, so this workflow does it automatically, at most twice per run.
+#
+# An abandoned job leaves the run with conclusion "failure" because the gate
+# job fails on it. A human cancelling a run sets the conclusion to "cancelled",
+# which this workflow ignores, so a deliberate cancel is never undone.
+#
+# Fork pull requests are retried too. A rerun only re-executes the same pull
+# request revision with the same read-only token it already ran with, so the
+# retry opens no new trust boundary.
+
+on:
+  workflow_run:
+    workflows: ["Test"]
+    types: [completed]
+
+permissions:
+  # Rerunning failed jobs is the only privileged action here.
+  actions: write
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rerun jobs that never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          abandoned="$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.conclusion == "cancelled" and (.steps | length) == 0)] | length')"
+          echo "jobs cancelled before running a step: $abandoned"
+
+          if [ "$abandoned" -eq 0 ]; then
+            echo "Every job ran; leaving the failure to the pull request."
+            exit 0
+          fi
+
+          echo "rerunning failed jobs of run $RUN_ID (attempt $RUN_ATTEMPT)"
+          gh api -X POST "repos/$GH_REPO/actions/runs/$RUN_ID/rerun-failed-jobs"
