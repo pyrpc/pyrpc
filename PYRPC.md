@@ -40,6 +40,7 @@ pyRPC is a Python-first RPC system with TypeScript reach. It gives you type safe
 - **Framework adapters, not framework lock-in**  -  the core knows nothing about FastAPI, Flask, or Django. Adapters translate HTTP into core calls.
 - **Standards-based transport**  -  JSON-RPC 2.0 is not incidental. It is the protocol contract.
 - **Validation at runtime**  -  Pydantic v2 validates every parameter and return value. The type definitions in TypeScript are derived from the same introspection that powers runtime validation.
+- **DX is a feature**  -  the product is judged by its first five minutes: one install, one command, one config file, zero schemas. Abstraction is added when it removes a decision from the developer, not when it relocates one. The bar and its review checklist live in `.agents/skills/dx-review/SKILL.md`.
 
 ### What pyRPC is not
 
@@ -191,6 +192,10 @@ Report vulnerabilities via GitHub private advisory: https://github.com/pyrpc/pyr
 
 ## Files that reference this document
 
+- `AGENTS.md`  -  root discovery pointer for coding agents
+- `.agents/AGENTS.md`  -  repository instructions for coding agents
+- `.agents/skills/dx-review/SKILL.md`  -  product DX standard and API review checklist
+- `.agents/skills/`  -  task procedures and topic references for coding agents
 - `README.md`  -  front door, product messaging
 - `CONTRIBUTING.md`  -  PR flow, development setup
 - `ROADMAP.md`  -  future direction, non-goals
