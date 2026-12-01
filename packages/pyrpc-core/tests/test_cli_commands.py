@@ -758,7 +758,7 @@ def _write_broken_project(root: Path, source: str) -> None:
 def test_import_module_user_error_points_at_file_and_line(tmp_path, monkeypatch, capfd):
     """A NameError in user code must surface the file/line, not importlib frames."""
     _purge_app_modules()
-    _write_broken_project(tmp_path, "class Foo:\n    value: MissingType\n")
+    _write_broken_project(tmp_path, "class Foo:\n    value = MissingType\n")
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(typer.Exit) as exc_info:
@@ -808,7 +808,7 @@ def test_report_internal_error_keeps_full_traceback(tmp_path, capfd):
 def test_cli_inspect_broken_module_shows_clean_error(tmp_path, monkeypatch):
     """The inspect command exits 1 with a concise error for a broken module."""
     _purge_app_modules()
-    _write_broken_project(tmp_path, "value: MissingType\n")
+    _write_broken_project(tmp_path, "value = MissingType\n")
     monkeypatch.chdir(tmp_path)
 
     result = runner.invoke(app, ["inspect", "app.main"])
