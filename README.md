@@ -152,7 +152,7 @@ Run it as one CI step, or use the bundled action to post the report as a sticky 
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: pyrpc/pyrpc/action@v0
+- uses: pyrpc/pyrpc/.github/actions/pyrpc-check@v0
 ```
 
 ---

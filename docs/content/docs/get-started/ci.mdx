@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pyrpc/pyrpc/action@v0
+      - uses: pyrpc/pyrpc/.github/actions/pyrpc-check@v0
         with:
           working-directory: .
 ```
@@ -82,6 +82,17 @@ jobs:
 The action runs `uv sync` in `working-directory`, so the project must be a uv
 project with `pyrpc-core` installed. Fork pull requests are checked but never
 commented, because their token is read-only.
+
+When the types are stale the action type-checks the client, and a complete
+call-site report needs the client's dependencies installed. If your project
+does not install them before this step, add one, for example `npm ci` in the
+client root. The list of changed procedures is reported either way, because it
+comes from the diff and not from TypeScript.
+
+This repository runs the same gate on its own examples: every directory with a
+`pyrpc.json` is checked in CI, so the committed generated file there can never
+fall behind the Python it came from. That job installs no Node toolchain, which
+keeps it fast and still reports the exact procedures that changed.
 
 To wire it up by hand instead, run `pyrpc check` after installing the project.
 The output is written for a build log, so a single step is enough.

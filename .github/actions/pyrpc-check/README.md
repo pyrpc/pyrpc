@@ -1,6 +1,6 @@
 # pyRPC check action
 
-Runs [`pyrpc check`](../docs/content/docs/get-started/ci.mdx) on every pull
+Runs [`pyrpc check`](https://pyrpc.com/docs/get-started/ci) on every pull
 request: the job fails when the committed `__pyrpc.ts` no longer matches the
 Python procedures, and the exact call sites the contract change breaks are
 posted once as a sticky comment that later pushes update in place instead of
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pyrpc/pyrpc/action@v0
+      - uses: pyrpc/pyrpc/.github/actions/pyrpc-check@v0
         with:
           working-directory: .
 ```
@@ -50,7 +50,10 @@ jobs:
   Without it the check still runs and still fails the job, but nothing is
   commented.
 - Node, for the type check. It runs only when `__pyrpc.ts` is stale, so a pull
-  request that keeps the types current needs no Node setup in the job.
+  request that keeps the types current needs no Node setup in the job. When it
+does run, the report is only complete if the client's dependencies are
+installed, so add a step such as `npm ci` in the client root before the action
+if your project does not already install them.
 
 Fork pull requests are checked but never commented: their `GITHUB_TOKEN` is
 read-only. The action passes no secrets to any step.
