@@ -519,7 +519,7 @@ def _extract_schema_from_module(module: str) -> dict:
         raise typer.Exit(code=1)
     return {
         name: {
-            "name": s.name, "doc": s.doc or "",
+            "name": s.name, "doc": s.doc or "", "kind": getattr(s, "kind", "query"),
             "parameters": [{"name": p.name, "type": p.type, "required": p.required,
                             "default": p.default, "schema": p.schema_} for p in s.parameters],
             "return_type": s.return_type, "return_schema": s.return_schema,
@@ -907,20 +907,20 @@ def check():
     failures = 0
     broken_sites = 0
     other_errors = 0
-    environment_errors = 0
     for result in results:
         rel = _display_path(str(result.types_path), cwd)
-        if result.error is not None:
-            failures += 1
-            environment_errors += 1
-            console.print(f"[red]✗[/red] [bold]{rel}[/bold]: {result.error}")
-            continue
-        if not result.stale:
+        if not result.stale and result.error is None:
             continue
         failures += 1
-        state = "missing" if result.missing else "out of date"
-        console.print(f"[red]✗[/red] [bold]{rel}[/bold] is {state}")
-        _print_procedure_diff(result.diff)
+        if result.stale:
+            state = "missing" if result.missing else "out of date"
+            console.print(f"[red]✗[/red] [bold]{rel}[/bold] is {state}")
+            _print_procedure_diff(result.diff)
+        if result.error is not None:
+            # The diff above is the gate's core signal, so it is reported even
+            # when the client cannot be type-checked.
+            console.print(f"[red]✗[/red] [bold]{rel}[/bold]: {result.error}")
+            continue
         sites, others = _print_contract_errors(result, cwd)
         broken_sites += sites
         other_errors += others
@@ -936,10 +936,6 @@ def check():
             console.print(
                 "  [yellow]→[/yellow] Run `pyrpc dev` to regenerate the types, "
                 "then fix the TypeScript errors above."
-            )
-        elif environment_errors:
-            console.print(
-                "  [yellow]→[/yellow] Fix the error above, then run `pyrpc check` again."
             )
         else:
             console.print(

@@ -362,6 +362,28 @@ def test_check_fails_with_procedure_names_and_call_sites(tmp_path, monkeypatch):
     assert "Run `pyrpc dev` to regenerate the types" in result.output
 
 
+def test_check_reports_the_diff_even_when_the_type_check_cannot_run(tmp_path, monkeypatch):
+    """A missing toolchain must not hide which procedures changed."""
+    client = tmp_path / "web"
+    client.mkdir()
+    (client / "__pyrpc.ts").write_text(_generate("get_user"), encoding="utf-8")
+    cfg = {
+        "backend": {"framework": "fastapi", "entrypoint": "main:app"},
+        "clients": [{"framework": "Next.js", "root": str(client)}],
+    }
+    cfg_path = tmp_path / "pyrpc.json"
+    cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+    _wire_config(monkeypatch, cfg, cfg_path, {"fetch_user": _schema("fetch_user")})
+    monkeypatch.setattr(check_mod, "typecheck", lambda root, **_kwargs: ([], "Node.js was not found"))
+
+    result = runner.invoke(cli_mod.app, ["check"])
+
+    assert result.exit_code == 1
+    assert "removed: get_user" in result.output
+    assert "added: fetch_user" in result.output
+    assert "Node.js was not found" in result.output
+
+
 def test_check_resolves_a_relative_client_root(tmp_path, monkeypatch):
     """Regression: a relative root made tsc resolve its project outside the client."""
     monkeypatch.chdir(tmp_path)
@@ -401,7 +423,7 @@ def test_check_reports_a_missing_typescript_install(tmp_path, monkeypatch):
     assert result.exit_code == 1
     assert "web/__pyrpc.ts" in result.output
     assert "TypeScript is not installed" in result.output or "Node.js was not found" in result.output
-    assert "Fix the error above" in result.output
+    assert "Run `pyrpc dev` to regenerate the types" in result.output
     # The committed file is untouched even when the toolchain is missing.
     assert "get_user" in (client / "__pyrpc.ts").read_text(encoding="utf-8")
 

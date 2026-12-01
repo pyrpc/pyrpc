@@ -46,7 +46,7 @@ fastapi-nextjs/
 ## How It Works
 
 1. **Backend**: FastAPI serves pyRPC endpoints at `/rpc`
-2. **Type Generation**: `pyrpc dev` watches Python files and regenerates TypeScript types
+2. **Type Generation**: `pyrpc dev` watches Python files and regenerates TypeScript types. The generated `client/__pyrpc.ts` is committed, and `pyrpc check` fails CI when it falls behind `main.py`.
 3. **Frontend**: Next.js components use generated types for full type safety
 4. **Queries/Mutations**: TanStack Query provides caching and state management
 

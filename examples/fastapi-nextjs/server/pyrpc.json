@@ -1,0 +1,12 @@
+{
+  "backend": {
+    "framework": "fastapi",
+    "entrypoint": "main:app"
+  },
+  "clients": [
+    {
+      "framework": "Next.js",
+      "root": "../client"
+    }
+  ]
+}

@@ -82,6 +82,37 @@ jobs:
           --cov=pyrpc_fastapi --cov=pyrpc_flask --cov=pyrpc_django
           --cov-report=term-missing --cov-fail-under=78
 
+  # The repository's own contract gate: every example with a pyrpc.json has a
+  # committed __pyrpc.ts, and this fails when one of them goes stale.
+  contract-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      # No Node install: an in-sync file needs no type check, and a stale one
+      # still names the procedures that changed. The call-site list is a local
+      # step for the developer, where the client's dependencies already exist.
+      - name: Check every example's committed types
+        run: |
+          set -euo pipefail
+          while IFS= read -r config; do
+            directory="$(dirname "$config")"
+            echo "::group::$directory"
+            (cd "$directory" && uv run pyrpc check)
+            echo "::endgroup::"
+          done < <(find examples -name pyrpc.json -not -path '*/node_modules/*' | sort)
+
   typecheck-python:
     runs-on: ubuntu-latest
     steps:

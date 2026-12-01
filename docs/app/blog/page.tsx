@@ -1367,14 +1367,38 @@ const posts: Post[] = [
    readTime: '9 min',
    category: 'deep-dive',
   },
-  {
-   slug: 'getting-started-with-mcp',
-   title: 'Getting Started With MCP: A Practical Guide',
-   description: 'Comprehensive walkthrough for both MCP surfaces. Remote documentation in 30 seconds, local project in 15 minutes, both together in production.',
-   date: 'August 25, 2026 at 4:00pm',
-   readTime: '10 min',
-   category: 'tutorial',
-  },
+   {
+ slug: 'getting-started-with-mcp',
+ title: 'Getting Started With MCP: A Practical Guide',
+ description: 'Comprehensive walkthrough for both MCP surfaces. Remote documentation in 30 seconds, local project in 15 minutes, both together in production.',
+ date: 'August 25, 2026 at 4:00pm',
+ readTime: '10 min',
+ category: 'tutorial',
+ },
+ {
+ slug: 'agent-instructions-without-ai-attribution',
+ title: 'Agent instructions that keep AI out of your git history',
+ description: 'Why pyRPC forbids AI attribution in commits and PR text, where the rule lives in the agent instructions, and how to verify a branch is clean with one command.',
+ date: 'December 1, 2026 at 9:00am',
+ readTime: '6 min',
+ category: 'deep-dive',
+ },
+ {
+ slug: 'dependabot-policy-for-python-and-npm',
+ title: 'A Dependabot policy for a repo that ships Python and npm',
+ description: 'Daily Actions, weekly packages, cooldowns, grouping, and review budgets: the reasoning behind four Dependabot entries in a two-ecosystem monorepo.',
+ date: 'December 1, 2026 at 11:00am',
+ readTime: '7 min',
+ category: 'deep-dive',
+ },
+ {
+ slug: 'pyrpc-check-contract-drift',
+ title: 'pyrpc check: making the type-sync promise visible in CI',
+ description: 'How the contract drift gate regenerates types in memory, type-checks only when they are stale, names the breaking call sites, and found two real bugs on its first day.',
+ date: 'December 1, 2026 at 2:00pm',
+ readTime: '8 min',
+ category: 'deep-dive',
+ },
 ]
 
 // Lowercase search haystack per post, built once at module load instead of
