@@ -774,11 +774,17 @@ def codegen(
 
 
 def _display_path(path: str, cwd: str) -> str:
-    """Report paths relative to the project root, with forward slashes."""
+    """Report paths relative to the project root, with forward slashes.
+
+    ``relpath`` raises on Windows when the two paths are on different drives,
+    which is common when a client lives outside the project. Fall back to the
+    absolute path there rather than failing to print a call site.
+    """
     try:
-        return os.path.relpath(path, cwd).replace(os.sep, "/")
+        relative = os.path.relpath(path, cwd)
     except ValueError:
-        return path
+        relative = path
+    return relative.replace(os.sep, "/")
 
 
 def _print_procedure_diff(diff) -> None:
