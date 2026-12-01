@@ -19,9 +19,16 @@ from pyrpc_core.check import (
     parse_diagnostics,
     procedure_blocks,
 )
+from rich.console import Console
 from typer.testing import CliRunner
 
 runner = CliRunner()
+
+
+@pytest.fixture(autouse=True)
+def wide_console(monkeypatch):
+    """CI widths wrap long paths mid-segment; assert on unwrapped output."""
+    monkeypatch.setattr(cli_mod, "console", Console(width=200))
 
 
 def _schema(name: str, *, doc: str = "", kind: str = "query", param: str | None = None) -> dict:
