@@ -133,9 +133,34 @@ Python @rpc decorator
 
 ---
 
+## Catch contract drift in CI
+
+`pyrpc check` fails when a committed `__pyrpc.ts` no longer matches the Python procedures, and prints the call sites the change breaks:
+
+```text
+✗ web/__pyrpc.ts is out of date
+  removed: get_user
+  added: fetch_user
+
+  2 call sites break against the new types
+    web/page.tsx:3:25
+      export const user = api.get_user(1)
+      TS2339 Property 'get_user' does not exist on type 'Types'.
+```
+
+Run it as one CI step, or use the bundled action to post the report as a sticky pull request comment:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: pyrpc/pyrpc/action@v0
+```
+
+---
+
 ## Documentation
 
 - [Docs site](https://pyrpc.com/docs) - guides, API reference, mental model
+- [CI contract gate](https://pyrpc.com/docs/get-started/ci) - fail the build when types drift
 - [examples/](./examples/) - complete server and client implementations
 - [PYRPC.md](./PYRPC.md) - architecture, invariants, and contributor policy
 - [Changelog](https://pyrpc.com/changelog) - per-release changes
