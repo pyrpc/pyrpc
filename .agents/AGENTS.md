@@ -87,6 +87,9 @@ add code. Never lower it to make a change pass.
   Regenerate it.
 - No em-dashes in prose, docs, blog posts, or user-facing strings.
 - No emojis in code, commits, or PR titles.
+- No AI attribution anywhere in Git history or GitHub text. Commits carry the
+  human author only: no `Co-Authored-By` agent trailers, no `Generated with`
+  footers, no tool bylines. The same holds for PR bodies and squash messages.
 - Conventional Commits. The PR title becomes the squash commit.
 
 ## Git and GitHub workflow

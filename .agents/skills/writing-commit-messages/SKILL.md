@@ -55,6 +55,17 @@ and the user-visible effect are the value.
 
 Omit the body for a change the subject fully describes.
 
+## Attribution
+
+Never credit the tool. Commits carry the human author only:
+
+- no `Co-Authored-By` trailers naming an assistant, agent, or editor,
+- no `Generated with` footer,
+- no byline or session link in the body.
+
+The rule covers every commit you create or amend, including fixups, squashes,
+and rewritten history. PR titles and bodies follow it too.
+
 ## Workflow
 
 1. Read the diff against the base branch, not your memory of the work.
@@ -73,3 +84,4 @@ delivered, use the message in the commit as part of the pull-request flow.
 - A type that does not match the change (`fix` for a feature is the common one).
 - A body that explains how hard the change was instead of what it does.
 - Bundling a refactor into a feature commit. Split the branch.
+- An attribution trailer or `Generated with` footer appended to the message.
