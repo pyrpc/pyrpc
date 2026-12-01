@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useCallback, useEffect } from 'react'
+import React, { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { PlaygroundEditor } from '@/components/playground/PlaygroundEditor'
 import * as Select from '@radix-ui/react-select'
@@ -9,6 +9,8 @@ import { cn } from '@/lib/cn'
 import { useTheme } from 'next-themes'
 import { fetchIntrospection, validateServerCode } from '@/lib/parsePythonTypes'
 import type { ValidationError } from '@/lib/parsePythonTypes'
+import { PlaygroundRunner, runPlayground } from '@/lib/playground/runner'
+import type { PlaygroundLogEntry } from '@/lib/playground/runner'
 
 const TEMPLATES: any = {
     Core: {
@@ -64,6 +66,37 @@ export default function PlaygroundPage() {
     const [clientCode, setClientCode] = useState(TEMPLATES.Core.client.Vanilla)
     const [serverTypes, setServerTypes] = useState<string>(() => fetchIntrospection(TEMPLATES.Core.server))
     const [serverErrors, setServerErrors] = useState<ValidationError[]>([])
+    const [running, setRunning] = useState(false)
+    const [logs, setLogs] = useState<PlaygroundLogEntry[]>([])
+    const [runError, setRunError] = useState<string | null>(null)
+    const runnerRef = useRef<PlaygroundRunner | null>(null)
+    const [pyodideReady, setPyodideReady] = useState(false)
+
+    useEffect(() => {
+        return () => {
+            runnerRef.current?.dispose()
+            runnerRef.current = null
+        }
+    }, [])
+
+    const runnable = serverLang === 'Core'
+
+    const handleRun = useCallback(async () => {
+        if (running) return
+        setRunning(true)
+        setRunError(null)
+        setLogs([])
+        try {
+            if (!runnerRef.current) runnerRef.current = new PlaygroundRunner()
+            const result = await runPlayground(runnerRef.current, serverCode)
+            setPyodideReady(true)
+            setLogs(result.logs)
+        } catch (err) {
+            setRunError(err instanceof Error ? err.message : String(err))
+        } finally {
+            setRunning(false)
+        }
+    }, [running, serverCode])
 
     // Debounced real-time compilation of Python types into Monaco TypeScript context
     useEffect(() => {
@@ -102,13 +135,13 @@ export default function PlaygroundPage() {
 
             <div className="relative max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
                 {/* Header Section */}
-                <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
+                                    <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-6">
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight leading-tight text-fd-foreground">
                             Interactive Playground
                         </h1>
                         <p className="mt-4 text-sm text-fd-muted-foreground leading-relaxed max-w-xl">
-                            Define your types and procedures in Python on the left. Watch TypeScript autocomplete and code validation update automatically on the right.
+                            Define your types and procedures in Python on the left. Watch TypeScript autocomplete update on the right, then run the procedures in your browser to see the real pyRPC response.
                         </p>
                     </div>
 
@@ -123,11 +156,27 @@ export default function PlaygroundPage() {
                                 <img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" className="w-4 h-4" />
                                 <span className="text-[11px] font-mono font-medium text-neutral-700 dark:text-neutral-200">server.py</span>
                             </div>
-                            <FrameworkSelect
-                                value={serverLang}
-                                options={Object.keys(TEMPLATES)}
-                                onChange={handleChangeFramework}
-                            />
+                            <div className="flex items-center gap-2">
+                                <FrameworkSelect
+                                    value={serverLang}
+                                    options={Object.keys(TEMPLATES)}
+                                    onChange={handleChangeFramework}
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleRun}
+                                    disabled={running || !runnable}
+                                    title={runnable ? 'Run these procedures in your browser' : 'The browser runner executes the Core example'}
+                                    className="inline-flex items-center gap-1.5 rounded border border-neutral-200 px-2 py-0.5 font-mono text-[11px] text-neutral-600 transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/[0.1] dark:text-neutral-300 dark:hover:bg-white/[0.06]"
+                                >
+                                    {running ? (
+                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                    ) : (
+                                        <Play className="h-3 w-3" />
+                                    )}
+                                    {running ? 'Running' : 'Run'}
+                                </button>
+                            </div>
                         </div>
                         <div className="flex items-center justify-between px-4 py-2">
                             <div className="flex items-center gap-2">
@@ -164,6 +213,48 @@ export default function PlaygroundPage() {
                                 onChange={(v: string | undefined) => setClientCode(v || '')}
                                 serverTypes={serverTypes}
                             />
+                        </div>
+                    </div>
+
+                    {/* Output of the browser run */}
+                    <div className="border-t border-foreground/[0.08] dark:border-white/[0.06] bg-neutral-50 dark:bg-[#050505]">
+                        <div className="flex items-center justify-between px-4 py-2">
+                            <div className="flex items-center gap-2">
+                                <Terminal className="h-3 w-3 text-neutral-500" />
+                                <span className="text-[11px] font-mono font-medium text-neutral-700 dark:text-neutral-200">output</span>
+                            </div>
+                            <span className="text-[10px] font-mono text-neutral-400">
+                                {!runnable ? 'core example only' : running ? 'running in your browser' : pyodideReady ? 'python 3 in webassembly' : 'not run yet'}
+                            </span>
+                        </div>
+                        <div className="max-h-64 overflow-auto px-4 pb-4 font-mono text-[11px] leading-relaxed">
+                            {runError && (
+                                <p className="text-red-500 dark:text-red-400">{runError}</p>
+                            )}
+                            {logs.map((entry, index) => (
+                                <pre
+                                    key={index}
+                                    className={cn(
+                                        'whitespace-pre-wrap break-words',
+                                        entry.kind === 'request' && 'text-neutral-500 dark:text-neutral-400',
+                                        entry.kind === 'result' && 'text-emerald-700 dark:text-emerald-300',
+                                        entry.kind === 'error' && 'text-red-500 dark:text-red-400',
+                                    )}
+                                >
+                                    {entry.kind === 'request' ? '> ' : '< '}
+                                    {entry.text}
+                                </pre>
+                            ))}
+                            {!runnable && (
+                                <p className="text-neutral-400">
+                                    The browser runner executes the Core example. Switch the server framework to Core to run these procedures.
+                                </p>
+                            )}
+                            {runnable && !running && !runError && logs.length === 0 && (
+                                <p className="text-neutral-400">
+                                    Press Run to execute the procedures above and see the response pyRPC returns.
+                                </p>
+                            )}
                         </div>
                     </div>
                 </div>
