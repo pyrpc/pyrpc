@@ -5,7 +5,7 @@ description: Edit pyRPC's AI-consumable documentation sources and maintain the L
 
 # AI documentation
 
-Unlike Effect's separate AI-docs source corpus and generated `LLMS.md`, pyRPC's
+Unlike Effect's separate AI-docs source corpus and generated LLM text, pyRPC's
 canonical docs content under `docs/content/docs/` is the source of truth. The LLM
 routes and docs MCP expose that content; they are not separately authored
 copies.
