@@ -39,7 +39,7 @@
   "devDependencies": {
     "@pyrpc/client": "*",
     "@pyrpc/types": "*",
-    "@tanstack/vue-query": "^5.108.1",
+    "@tanstack/vue-query": "^5.108.4",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^26.1.0",

@@ -29,11 +29,11 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
-    "likec4": "^1.61.0",
-    "typescript-eslint": "^8.73.0"
+    "likec4": "^1.61.1",
+    "typescript-eslint": "^8.74.0"
   },
   "optionalDependencies": {
-    "@rollup/rollup-win32-x64-msvc": "^4.68.7",
+    "@rollup/rollup-win32-x64-msvc": "^4.68.8",
     "@vitest/pretty-format": "^4.1.11"
   }
 }
