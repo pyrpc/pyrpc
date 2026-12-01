@@ -189,6 +189,18 @@ jobs:
       - name: ESLint packages
         run: npm run lint:packages
 
+  lint-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Validate agent docs and skills
+        run: python scripts/check_agent_docs.py
+
   lint-docs:
     runs-on: ubuntu-latest
     steps:
