@@ -21,6 +21,16 @@
 - [ ] docs / examples
 - [ ] release / tooling
 
+## Surfaces
+
+<!-- Which surfaces repeat a fact this PR changes? See `.agents/surfaces.md`. -->
+
+- [ ] Docs content (`docs/content/docs/`) and its derived LLM and MCP outputs
+- [ ] Landing page or blog (`docs/app/`)
+- [ ] MCP distribution (`server.json`, `mcp-listing.md`, `Dockerfile`)
+- [ ] Skills pack (`github.com/pyrpc/skills`)
+- [ ] Branding assets (`docs/public/branding/`)
+
 ## Type of change
 
 - [ ] Breaking change

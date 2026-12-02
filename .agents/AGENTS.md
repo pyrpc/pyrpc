@@ -155,6 +155,7 @@ them.
 |---|---|
 | Architecture, invariants, protocol rules, releases | `PYRPC.md` |
 | Product DX bar and API review checklist | `.agents/skills/dx-review/SKILL.md` |
+| Surfaces map, what repeats a fact, advisory surface check | `.agents/surfaces.md` |
 | Human flow, branches, review, quality gates | `CONTRIBUTING.md` |
 | Direction and explicit non-goals | `ROADMAP.md` |
 

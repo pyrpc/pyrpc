@@ -1,0 +1,33 @@
+name: Surfaces
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # Advisory only. See `.agents/surfaces.md`: the map is new, so findings are
+  # reported in the summary instead of failing the pull request. Remove
+  # `continue-on-error` and pass `--strict` once the map is trusted.
+  surfaces:
+    name: surfaces (advisory)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Check surfaces
+        continue-on-error: true
+        run: |
+          {
+            echo "## Surfaces"
+            echo ""
+            echo "Advisory only, see \`.agents/surfaces.md\`."
+            echo ""
+            echo '```'
+            python3 scripts/check_surfaces.py
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
