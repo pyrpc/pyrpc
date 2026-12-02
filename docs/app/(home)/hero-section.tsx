@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { Check, Copy, Eye, X } from 'lucide-react';
+import { Check, Copy, Eye, Pause, Play, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 /* Syntax tokens, theme aware like the rest of the site:
@@ -17,7 +17,6 @@ const STR = 'text-emerald-700 dark:text-[#97c983]';
 const TYPE = 'italic text-neutral-500 dark:text-[#a3a3a3]';
 const DIM = 'text-neutral-400 dark:text-[#6b6b6b]';
 
-const CLOSE_BRACE = '},';
 const CLOSE_CALL = '})';
 const CLOSE_CALL_COMMA = '}),';
 
@@ -43,7 +42,7 @@ const MCP_COMMAND = 'npx @pyrpc/mcp mcp';
 
 function BeforeCode() {
   return (
-    <pre className="font-mono text-[12.5px] leading-[1.85]">
+    <>
       <div>
         <span className={KW}>const</span> <span className={CODE}>res</span> <span className={PUNCT}>=</span>{' '}
         <span className={KW}>await</span> <span className={FN}>fetch</span>
@@ -53,34 +52,33 @@ function BeforeCode() {
         <span className={CODE}>method</span><span className={PUNCT}>:</span> <span className={STR}>&quot;POST&quot;</span><span className={PUNCT}>,</span>
       </div>
       <div className="pl-4">
-        <span className={CODE}>headers</span><span className={PUNCT}>:</span> <span className={PUNCT}>{'{ '}</span>
-        <span className={STR}>&quot;Content-Type&quot;</span><span className={PUNCT}>:</span> <span className={STR}>&quot;application/json&quot;</span>{' '}
-        <span className={PUNCT}>{CLOSE_BRACE}</span>
-      </div>
-      <div className="pl-4">
         <span className={CODE}>body</span><span className={PUNCT}>:</span> <span className={FN}>JSON.stringify</span>
-        <span className={PUNCT}>({'{ '}</span><span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>1</span> <span className={PUNCT}>{CLOSE_CALL_COMMA}</span>
+        <span className={PUNCT}>({'{ '}</span><span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>1</span>
+        {' '}<span className={PUNCT}>{CLOSE_CALL_COMMA}</span>
       </div>
       <div><span className={PUNCT}>{CLOSE_CALL}</span></div>
       <div>&nbsp;</div>
       <div>
+        <span className={KW}>const</span> <span className={CODE}>data</span> <span className={PUNCT}>=</span>{' '}
+        <span className={KW}>await</span> <span className={CODE}>res</span>
+        <span className={PUNCT}>.</span><span className={FN}>json</span><span className={PUNCT}>()</span>
+      </div>
+      <div>
         <span className={KW}>const</span> <span className={CODE}>user</span> <span className={PUNCT}>=</span>{' '}
-        <span className={PUNCT}>(</span><span className={KW}>await</span> <span className={CODE}>res</span>
-        <span className={PUNCT}>.</span><span className={FN}>json</span><span className={PUNCT}>())</span>{' '}
-        <span className={KW}>as</span>{' '}
-        <span className="rounded bg-red-500/10 px-1 text-red-600 dark:text-red-400">any</span>
+        <span className={CODE}>data</span> <span className={KW}>as</span>{' '}
+        <span className="rounded-sm bg-red-500/10 px-1 text-red-600 dark:text-red-400">any</span>
       </div>
       <div>
         <span className={CODE}>user</span><span className={PUNCT}>.</span><span className={CODE}>name</span>{' '}
         <span className={DIM}>{'// any'}</span>
       </div>
-    </pre>
+    </>
   );
 }
 
 function AfterCode() {
   return (
-    <pre className="font-mono text-[12.5px] leading-[1.85]">
+    <>
       <div>
         <span className={KW}>const</span> <span className={CODE}>user</span> <span className={PUNCT}>=</span>{' '}
         <span className={KW}>await</span> <span className={CODE}>api</span><span className={PUNCT}>.</span>
@@ -88,52 +86,28 @@ function AfterCode() {
       </div>
       <div>&nbsp;</div>
       <div>
-        <span className={DIM}>{'// user: User, generated from the Python signature'}</span>
+        <span className={DIM}>{'// user: User'}</span>
       </div>
       <div>
         <span className={CODE}>user</span><span className={PUNCT}>.</span><span className={CODE}>name</span>{' '}
-        <span className={DIM}>{'// string'}</span>
+        <span className="text-emerald-700 dark:text-[#97c983]">{'// string'}</span>
       </div>
-    </pre>
+    </>
   );
 }
 
-function ComparisonPanel({
-  title,
-  badge,
-  tone,
-  children,
-}: {
-  title: string;
-  badge: string;
-  tone: 'before' | 'after';
-  children: React.ReactNode;
-}) {
+function CodePane({ lineCount, children }: { lineCount: number; children: React.ReactNode }) {
   return (
-    <div
-      className={cn(
-        'flex min-w-0 flex-col overflow-hidden rounded-md border bg-neutral-50 dark:bg-[#050505]',
-        tone === 'before'
-          ? 'border-foreground/[0.08]'
-          : 'border-emerald-700/25 dark:border-emerald-400/25',
-      )}
-    >
-      <div className="flex items-center justify-between gap-3 border-b border-foreground/[0.08] px-4 py-2">
-        <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-          {title}
-        </span>
-        <span
-          className={cn(
-            'font-mono text-[10px]',
-            tone === 'before'
-              ? 'text-red-600/80 dark:text-red-400/80'
-              : 'text-emerald-700 dark:text-emerald-300',
-          )}
-        >
-          {badge}
-        </span>
+    <div className="flex min-w-0 text-[12.5px] leading-[22px]">
+      <div
+        aria-hidden
+        className="select-none border-r border-foreground/[0.06] px-3 py-4 text-right font-mono text-[11px] text-neutral-300 dark:text-[#3f3f3f]"
+      >
+        {Array.from({ length: lineCount }, (_, i) => (
+          <div key={i}>{i + 1}</div>
+        ))}
       </div>
-      <div className="min-w-0 flex-1 overflow-x-auto px-4 py-3">{children}</div>
+      <pre className="min-w-0 flex-1 overflow-x-auto px-3 py-4 font-mono">{children}</pre>
     </div>
   );
 }
@@ -248,140 +222,166 @@ const AGENT_TABS = [
   { label: 'CLI', command: 'uv add pyrpc-core' },
   { label: 'Prompt', command: undefined, content: AGENT_PROMPT },
   { label: 'MCP', command: MCP_COMMAND },
-  // { label: 'Skills', command: 'npx skills add pyrpc' },
 ];
 
 export default function HeroSection() {
   const [agentTab, setAgentTab] = useState(0);
   const [promptOpen, setPromptOpen] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const activeAgent = AGENT_TABS[agentTab];
 
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+    } else {
+      video.pause();
+    }
+  };
+
   return (
-    <section className="w-full px-6 pb-16 pt-28 md:pt-32">
-      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center">
-        <div className="mx-auto max-w-3xl text-center">
-          <h1 className="text-balance text-4xl font-semibold tracking-tight leading-tight text-neutral-900 dark:text-white">
+    <section className="w-full px-6 pb-14 pt-28 md:pt-32">
+      <div className="mx-auto grid w-full max-w-[1200px] items-start gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
+        {/* Left, editorial copy, actions, agent entry point */}
+        <div className="min-w-0">
+          <h1 className="text-balance text-4xl font-semibold tracking-tight leading-[1.12] text-neutral-900 dark:text-white">
             The type-safe bridge between Python and TypeScript.
           </h1>
-          <p className="mt-4 max-w-[52ch] mx-auto text-sm leading-relaxed text-neutral-600 dark:text-white/60">
+          <p className="mt-5 max-w-[46ch] text-sm leading-relaxed text-neutral-600 dark:text-white/60">
             Define your API once in Python. Consume it in TypeScript with end-to-end type safety. No schema
             drift. No hand-written clients.
           </p>
-        </div>
 
-        {/* 12 second demo, captions burned in so it works muted */}
-        <figure className="mt-8 w-full max-w-[1000px]">
-          <video
-            className="w-full rounded-md border border-foreground/[0.1] bg-neutral-950"
-            autoPlay
-            muted
-            loop
-            playsInline
-            controls
-            preload="metadata"
-            aria-label="Renaming a Python procedure from get_user to fetch_user and saving, after which the TypeScript call site reports TS2339."
-          >
-            <source src="/demo/pyrpc_demo_rename.mp4" type="video/mp4" />
-          </video>
-          <figcaption className="mt-3 text-center text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
-            Rename <code className="font-mono text-[11px]">get_user</code> to{' '}
-            <code className="font-mono text-[11px]">fetch_user</code>, save, and the stale call fails to compile.
-          </figcaption>
-        </figure>
-
-        {/* The pain and the cure, side by side */}
-        <div className="mt-12 grid w-full gap-4 lg:grid-cols-2">
-          <ComparisonPanel title="Without pyRPC" badge="untyped" tone="before">
-            <BeforeCode />
-          </ComparisonPanel>
-          <ComparisonPanel title="With pyRPC" badge="generated types" tone="after">
-            <AfterCode />
-          </ComparisonPanel>
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/docs/get-started/installation"
-            className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-6 py-2 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-neutral-200"
-          >
-            Get Started
-          </Link>
-          <Link href="/demo" className="shrink-0 self-center">
-            <div className="relative group cursor-pointer whitespace-nowrap px-6 py-2 sm:w-auto transition-all active:scale-[0.98]">
-              <div className="absolute top-0 left-[-8px] right-[-8px] h-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute bottom-0 left-[-8px] right-[-8px] h-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute left-0 top-[-8px] bottom-[-8px] w-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute right-0 top-[-8px] bottom-[-8px] w-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute bottom-[-10px] right-[-7px] font-mono text-[9px] text-neutral-400 dark:text-neutral-600 select-none transition-colors group-hover:text-neutral-500 dark:group-hover:text-neutral-400">
-                +
-              </div>
-              <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.03)_6px,rgba(0,0,0,0.03)_12px)] dark:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(255,255,255,0.03)_6px,rgba(255,255,255,0.03)_12px)] group-hover:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.06)_6px,rgba(0,0,0,0.06)_12px)] dark:group-hover:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(255,255,255,0.06)_6px,rgba(255,255,255,0.06)_12px)] transition-all" />
-              <span className="relative z-10 text-[13px] font-medium tracking-tight text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
-                See it in action
-              </span>
-            </div>
-          </Link>
-        </div>
-
-        {/* CLI / Prompt / MCP, agent tab card */}
-        <div className="mt-10 w-full max-w-lg rounded-md border border-foreground/[0.1] relative overflow-hidden text-left">
-          <div className="flex items-center border-b border-foreground/[0.1]">
-            {AGENT_TABS.map((t, i) => (
-              <button
-                key={t.label}
-                onClick={() => setAgentTab(i)}
-                className={cn(
-                  'relative cursor-pointer px-4 py-2 text-[12px] transition-colors duration-150',
-                  agentTab === i
-                    ? 'text-neutral-800 dark:text-neutral-200'
-                    : 'text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-400',
-                )}
-              >
-                {t.label}
-                {agentTab === i && (
-                  <div className="absolute bottom-0 left-4 right-4 h-[1.5px] bg-neutral-600 dark:bg-neutral-400" />
-                )}
-              </button>
-            ))}
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              href="/docs/get-started/installation"
+              className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-6 py-2 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-neutral-200"
+            >
+              Get Started
+            </Link>
+            <Link
+              href="/demo"
+              className="group relative inline-flex cursor-pointer items-center justify-center px-6 py-2.5 font-mono text-[11px] tracking-wide text-neutral-600 transition-colors hover:text-neutral-900 active:scale-[0.98] dark:text-white/60 dark:hover:text-white"
+            >
+              <span aria-hidden className="absolute left-0 top-0 h-2 w-2 border-l border-t border-neutral-300 transition-colors group-hover:border-neutral-400 dark:border-white/20 dark:group-hover:border-white/40" />
+              <span aria-hidden className="absolute right-0 top-0 h-2 w-2 border-r border-t border-neutral-300 transition-colors group-hover:border-neutral-400 dark:border-white/20 dark:group-hover:border-white/40" />
+              <span aria-hidden className="absolute bottom-0 left-0 h-2 w-2 border-b border-l border-neutral-300 transition-colors group-hover:border-neutral-400 dark:border-white/20 dark:group-hover:border-white/40" />
+              <span aria-hidden className="absolute bottom-0 right-0 h-2 w-2 border-b border-r border-neutral-300 transition-colors group-hover:border-neutral-400 dark:border-white/20 dark:group-hover:border-white/40" />
+              See it in action
+            </Link>
           </div>
-          {activeAgent.content ? (
-            <div className="bg-neutral-100/50 px-5 py-4 dark:bg-[#050505]">
-              <p className="truncate text-[13px] font-medium leading-relaxed text-neutral-700 dark:text-neutral-200">
-                {activeAgent.content.split('\n\n')[0]}
-              </p>
-              <div className="relative mt-1.5">
-                <p className="line-clamp-2 text-xs leading-relaxed text-neutral-400 dark:text-neutral-500">
-                  {activeAgent.content.split('\n\n').slice(1).join(' ')}
-                </p>
-                <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-5 bg-gradient-to-t from-neutral-100/50 to-transparent dark:from-[#050505]" />
-              </div>
-              <div className="mt-3 flex items-center justify-between border-t border-foreground/[0.04] pt-2">
+
+          {/* CLI / Prompt / MCP, the same tabbed code block as the docs */}
+          <div className="mt-10 border border-foreground/[0.1]">
+            <div className="flex items-center border-b border-foreground/[0.1]">
+              {AGENT_TABS.map((t, i) => (
                 <button
-                  onClick={() => setPromptOpen(true)}
-                  className="flex cursor-pointer items-center gap-1.5 text-xs text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+                  key={t.label}
+                  onClick={() => setAgentTab(i)}
+                  className={cn(
+                    'relative cursor-pointer px-3.5 py-2 font-mono text-[11px] transition-colors duration-150',
+                    agentTab === i
+                      ? 'text-neutral-800 dark:text-neutral-200'
+                      : 'text-neutral-400 hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-400',
+                  )}
                 >
-                  <Eye className="h-3 w-3" />
-                  View full prompt
+                  {t.label}
+                  {agentTab === i && (
+                    <div className="absolute bottom-0 left-3.5 right-3.5 h-[1.5px] bg-neutral-600 dark:bg-neutral-400" />
+                  )}
                 </button>
-                <AgentCopyButton text={activeAgent.content} withText />
+              ))}
+            </div>
+            {activeAgent.content ? (
+              <div className="px-4 py-3">
+                <p className="truncate text-[12.5px] leading-relaxed text-neutral-700 dark:text-neutral-200">
+                  {activeAgent.content.split('\n\n')[0]}
+                </p>
+                <div className="mt-2 flex items-center justify-between border-t border-foreground/[0.04] pt-2">
+                  <button
+                    onClick={() => setPromptOpen(true)}
+                    className="flex cursor-pointer items-center gap-1.5 text-[11px] text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
+                  >
+                    <Eye className="h-3 w-3" />
+                    View full prompt
+                  </button>
+                  <AgentCopyButton text={activeAgent.content} withText />
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="flex items-center justify-between gap-2 bg-neutral-100/50 px-4 py-3 dark:bg-[#050505]">
-              <code className="truncate font-mono text-[13px]">
-                <span className="text-[#5a8a4a] dark:text-[#97c983]">{activeAgent.command!.split(' ')[0]}</span>{' '}
-                <span className="text-neutral-700 dark:text-neutral-300">
-                  {activeAgent.command!.split(' ').slice(1).join(' ')}
-                </span>
-              </code>
-              <AgentCopyButton text={activeAgent.command!} />
-            </div>
-          )}
+            ) : (
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
+                <code className="truncate font-mono text-[12.5px]">
+                  <span className="text-[#5a8a4a] dark:text-[#97c983]">{activeAgent.command!.split(' ')[0]}</span>{' '}
+                  <span className="text-neutral-700 dark:text-neutral-300">
+                    {activeAgent.command!.split(' ').slice(1).join(' ')}
+                  </span>
+                </code>
+                <AgentCopyButton text={activeAgent.command!} />
+              </div>
+            )}
+          </div>
+
+          <PromptModal open={promptOpen} onClose={() => setPromptOpen(false)} />
         </div>
 
-        <PromptModal open={promptOpen} onClose={() => setPromptOpen(false)} />
+        {/* Right, the pain and the cure as two halves of one editor surface */}
+        <div className="min-w-0 border border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]">
+          <div className="grid grid-cols-2 border-b border-foreground/[0.08]">
+            <div className="border-r border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              Without pyRPC
+            </div>
+            <div className="px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              With pyRPC
+            </div>
+          </div>
+          <div className="grid min-h-[330px] grid-cols-1 divide-y divide-foreground/[0.08] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+            <CodePane lineCount={8}>
+              <BeforeCode />
+            </CodePane>
+            <CodePane lineCount={4}>
+              <AfterCode />
+            </CodePane>
+          </div>
+        </div>
       </div>
+
+      {/* The product, moving, at full width */}
+      <figure className="mx-auto mt-14 w-full max-w-[1200px]">
+        <div className="flex items-center justify-between border border-foreground/[0.1] border-b-0 px-4 py-2">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+            Rename a procedure
+          </span>
+          <div className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+            <span>0:12</span>
+            <button
+              type="button"
+              onClick={togglePlayback}
+              className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-neutral-900 dark:hover:text-white"
+              aria-label={playing ? 'Pause the demo' : 'Play the demo'}
+            >
+              {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              {playing ? 'Pause' : 'Play'}
+            </button>
+          </div>
+        </div>
+        <video
+          ref={videoRef}
+          className="block w-full border border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          aria-label="Renaming a Python procedure from get_user to fetch_user in the pyRPC playground, after which the TypeScript call site reports TS2339."
+        >
+          <source src="/demo/pyrpc_demo_rename.mp4" type="video/mp4" />
+        </video>
+      </figure>
     </section>
   );
 }
