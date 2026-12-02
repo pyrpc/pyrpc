@@ -1,6 +1,6 @@
 "use client";
 
-import HeroSection from "./hero-section";
+import HeroSection, { BeforeAfterSection } from "./hero-section";
 import McpClientsBar from "./mcp-clients-bar";
 import FeatureSections, { FRAMEWORKS } from "./feature-sections";
 import CTASection from "./cta-section";
@@ -67,6 +67,8 @@ export default function HomeClient({
         </div>
 
         <FeatureSections />
+
+        <BeforeAfterSection />
 
         <QuickstartSection
           snippet1={snippet1}

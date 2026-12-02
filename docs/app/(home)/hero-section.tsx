@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { Check, Copy, Eye, Pause, Play, X } from 'lucide-react';
+import { Check, Copy, Eye, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 /* Syntax tokens, theme aware like the rest of the site:
@@ -109,6 +109,34 @@ function CodePane({ lineCount, children }: { lineCount: number; children: React.
       </div>
       <pre className="min-w-0 flex-1 overflow-x-auto px-3 py-4 font-mono">{children}</pre>
     </div>
+  );
+}
+
+export function BeforeAfterSection() {
+  return (
+    <section aria-label="Before and after pyRPC" className="mx-auto mt-14 w-full max-w-[1200px] px-6 md:px-10">
+      <div className="mb-3 border-b border-foreground/[0.1] pb-2 font-mono text-[10px] uppercase tracking-wider text-foreground/55">
+        Before / after
+      </div>
+      <div className="grid min-w-0 grid-cols-1 border border-foreground/[0.1] sm:grid-cols-2">
+        <div className="min-w-0 border-b border-foreground/[0.1] bg-background sm:border-b-0 sm:border-r">
+          <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
+            Without pyRPC
+          </div>
+          <CodePane lineCount={8}>
+            <BeforeCode />
+          </CodePane>
+        </div>
+        <div className="min-w-0 bg-foreground/[0.025]">
+          <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
+            With pyRPC
+          </div>
+          <CodePane lineCount={4}>
+            <AfterCode />
+          </CodePane>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -227,48 +255,22 @@ const AGENT_TABS = [
 export default function HeroSection() {
   const [agentTab, setAgentTab] = useState(0);
   const [promptOpen, setPromptOpen] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    const sync = () => setPlaying(!video.paused);
-    sync();
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-    return () => {
-      video.removeEventListener('play', sync);
-      video.removeEventListener('pause', sync);
-    };
-  }, []);
-
   const activeAgent = AGENT_TABS[agentTab];
-
-  const togglePlayback = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      void video.play();
-    } else {
-      video.pause();
-    }
-  };
 
   return (
     <section className="w-full px-6 pb-14 pt-28 md:pt-32">
-      <div className="mx-auto w-full max-w-[1200px]">
+      <div className="mx-auto w-full max-w-[1200px] text-center">
         {/* Editorial copy, actions, agent entry point */}
-        <div className="min-w-0 max-w-[590px]">
+        <div className="mx-auto min-w-0 max-w-[760px]">
           <h1 className="text-balance text-4xl font-semibold tracking-tight leading-[1.12] text-neutral-900 dark:text-white">
             The type-safe bridge between Python and TypeScript.
           </h1>
-          <p className="mt-5 max-w-[46ch] text-sm leading-relaxed text-neutral-600 dark:text-white/60">
+          <p className="mx-auto mt-5 max-w-[46ch] text-sm leading-relaxed text-neutral-600 dark:text-white/60">
             Define your API once in Python. Consume it in TypeScript with end-to-end type safety. No schema
             drift. No hand-written clients.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/docs/get-started/installation"
               className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-6 py-2 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-neutral-200"
@@ -288,7 +290,7 @@ export default function HeroSection() {
           </div>
 
           {/* CLI / Prompt / MCP, the same tabbed code block as the docs */}
-          <div className="mt-10 border border-foreground/[0.1]">
+          <div className="mx-auto mt-10 max-w-[590px] border border-foreground/[0.1] text-left">
             <div className="flex items-center border-b border-foreground/[0.1]">
               {AGENT_TABS.map((t, i) => (
                 <button
@@ -341,52 +343,10 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Compare the untyped fetch path with the generated typed client. */}
-      <section aria-label="Before and after pyRPC" className="mx-auto mt-14 w-full max-w-[1200px]">
-        <div className="mb-3 border-b border-foreground/[0.1] pb-2 font-mono text-[10px] uppercase tracking-wider text-foreground/55">
-          Before / after
-        </div>
-        <div className="grid min-w-0 grid-cols-1 border border-foreground/[0.1] sm:grid-cols-2">
-          <div className="min-w-0 border-b border-foreground/[0.1] bg-background sm:border-b-0 sm:border-r">
-            <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
-              Without pyRPC
-            </div>
-            <CodePane lineCount={8}>
-              <BeforeCode />
-            </CodePane>
-          </div>
-          <div className="min-w-0 bg-foreground/[0.025]">
-            <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
-              With pyRPC
-            </div>
-            <CodePane lineCount={4}>
-              <AfterCode />
-            </CodePane>
-          </div>
-        </div>
-      </section>
-
-      {/* The product, moving, at full width */}
-      <figure className="mx-auto mt-14 w-full max-w-[1200px]">
-        <div className="flex items-center justify-between border border-foreground/[0.1] border-b-0 px-4 py-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            Rename a procedure
-          </span>
-          <div className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            <button
-              type="button"
-              onClick={togglePlayback}
-              className="inline-flex cursor-pointer items-center gap-1.5 transition-colors hover:text-neutral-900 dark:hover:text-white"
-              aria-label={playing ? 'Pause the demo' : 'Play the demo'}
-            >
-              {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-              {playing ? 'Pause' : 'Play'}
-            </button>
-          </div>
-        </div>
+      {/* The product, moving, edge to edge */}
+      <figure className="relative left-1/2 mt-14 w-screen -translate-x-1/2">
         <video
-          ref={videoRef}
-          className="block w-full border border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]"
+          className="block w-full border-y border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]"
           autoPlay
           muted
           loop
