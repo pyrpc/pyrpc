@@ -230,6 +230,19 @@ export default function HeroSection() {
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const sync = () => setPlaying(!video.paused);
+    sync();
+    video.addEventListener('play', sync);
+    video.addEventListener('pause', sync);
+    return () => {
+      video.removeEventListener('play', sync);
+      video.removeEventListener('pause', sync);
+    };
+  }, []);
+
   const activeAgent = AGENT_TABS[agentTab];
 
   const togglePlayback = () => {
@@ -375,8 +388,6 @@ export default function HeroSection() {
           loop
           playsInline
           preload="metadata"
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
           aria-label="Renaming a Python procedure from get_user to fetch_user in the pyRPC playground, after which the TypeScript call site reports TS2339."
         >
           <source src="/demo/pyrpc_demo_rename.mp4" type="video/mp4" />
