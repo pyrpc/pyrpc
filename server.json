@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.pyrpc/pyrpc-docs",
+  "title": "pyRPC Docs",
+  "description": "Search and read the pyRPC documentation: type-safe RPC for Python and TypeScript.",
+  "version": "0.14.0",
+  "websiteUrl": "https://pyrpc.com/docs",
+  "repository": {
+    "url": "https://github.com/pyrpc/pyrpc",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.pyrpc.com/mcp"
+    }
+  ]
+}
