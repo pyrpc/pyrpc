@@ -115,9 +115,6 @@ function CodePane({ lineCount, children }: { lineCount: number; children: React.
 export function BeforeAfterSection() {
   return (
     <section aria-label="Before and after pyRPC" className="mx-auto mt-14 w-full max-w-[1200px] px-6 md:px-10">
-      <div className="mb-3 border-b border-foreground/[0.1] pb-2 font-mono text-[10px] uppercase tracking-wider text-foreground/55">
-        Before / after
-      </div>
       <div className="grid min-w-0 grid-cols-1 border border-foreground/[0.1] sm:grid-cols-2">
         <div className="min-w-0 border-b border-foreground/[0.1] bg-background sm:border-b-0 sm:border-r">
           <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
@@ -344,9 +341,9 @@ export default function HeroSection() {
       </div>
 
       {/* The product, moving, edge to edge */}
-      <figure className="relative left-1/2 mt-14 w-screen -translate-x-1/2">
+      <figure className="mx-auto mt-14 w-full max-w-[1200px]">
         <video
-          className="block w-full border-y border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]"
+          className="block w-full border border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]"
           autoPlay
           muted
           loop
