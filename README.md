@@ -14,6 +14,14 @@
   One <code>@rpc</code> decorator defines the endpoint, generates TypeScript types, and validates every request at runtime.
 </h4>
 
+<div align="center">
+  <a href="docs/public/demo/pyrpc_demo_rename.mp4">
+    <img src="docs/public/demo/pyrpc_demo_rename.gif" alt="Renaming a Python procedure from get_user to fetch_user makes the TypeScript call site fail to compile" width="100%" />
+  </a>
+  <p align="center"><em>Rename a procedure. The stale TypeScript call fails to compile.</em> <a href="docs/public/demo/pyrpc_demo_rename.mp4">MP4, 12 seconds</a></p>
+</div>
+<br />
+
 <p align="center">
   <a href="https://pyrpc.com/docs"><b>Docs</b></a>
   ·
@@ -30,12 +38,6 @@
     <img src="https://img.shields.io/github/stars/pyrpc/pyrpc?style=flat&colorA=000000&colorB=000000" alt="GitHub stars"/>
   </a>
 </p>
-
-<div align="center">
-  <img src="docs/public/demo/pyrpc_demo.gif" alt="pyRPC demo" width="100%" />
-  <p align="center"><em>Change a Python type. TypeScript knows instantly.</em></p>
-</div>
-<br />
 
 ## Install
 

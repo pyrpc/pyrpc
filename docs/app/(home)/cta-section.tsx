@@ -1,43 +1,11 @@
 "use client";
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Github } from 'lucide-react';
 import { CtaMosaic } from './cta-mosaic';
 
-function formatCount(n: number): string {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
-  if (n >= 1_000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-  return n.toLocaleString('en-US');
-}
-
 export default function CTASection() {
-  const [stars, setStars] = useState<number | null>(null);
-  const [downloads, setDownloads] = useState<number | null>(null);
-  const [totalDownloads, setTotalDownloads] = useState<number | null>(null);
-
-  useEffect(() => {
-    fetch('https://api.github.com/repos/pyrpc/pyrpc')
-      .then((r) => r.json())
-      .then((d) => setStars(d.stargazers_count ?? null))
-      .catch(() => {});
-
-    fetch('/api/downloads')
-      .then((r) => r.json())
-      .then((d) => {
-        setDownloads(d.downloads ?? null);
-        setTotalDownloads(d.total ?? null);
-      })
-      .catch(() => {});
-  }, []);
-
-  const stats = [
-    { value: downloads !== null ? formatCount(downloads) : '--', suffix: '/ month' },
-    { value: totalDownloads !== null ? formatCount(totalDownloads) : '--', suffix: 'downloads' },
-    { value: stars !== null ? formatCount(stars) : '--', suffix: 'stars' },
-  ];
-
   return (
     <div className="relative mt-16 w-full overflow-hidden border-y border-foreground/[0.08] bg-background dark:border-white/[0.1] dark:bg-[#060606] md:mt-20">
       {/* Mosaic background, abstract tile field, quiet behind the copy */}
@@ -65,20 +33,35 @@ export default function CTASection() {
           safety. No schema drift, no codegen pipelines.
         </motion.p>
 
-        {/* Usage metadata, inline mono stats above a dashed rule */}
+        {/* Verified facts only: the published version and the adapter it runs on */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.4, delay: 0.08 }}
-          className="mt-10 grid w-full max-w-lg grid-cols-3 gap-4 border-t border-dashed border-neutral-300 dark:border-white/[0.16] pt-5"
+          className="mt-10 flex w-full flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-dashed border-neutral-300 dark:border-white/[0.16] pt-5"
         >
-          {stats.map((s) => (
-            <div key={s.suffix} className="font-mono text-sm">
-              <span className="text-neutral-900 dark:text-white">{s.value}</span>{' '}
-              <span className="text-neutral-500 dark:text-white/60">{s.suffix}</span>
-            </div>
-          ))}
+          <a
+            href="https://pypi.org/project/pyrpc-core/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="pyrpc-core on PyPI"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- shields.io badge, not optimizable */}
+            <img
+              src="https://img.shields.io/pypi/v/pyrpc-core?style=flat&label=pyrpc-core&colorA=000000&colorB=000000"
+              alt="pyrpc-core version on PyPI"
+              className="h-[18px] w-auto"
+              loading="lazy"
+            />
+          </a>
+          <span aria-hidden className="hidden h-3 w-px bg-neutral-300 sm:block dark:bg-white/20" />
+          <Link
+            href="/docs/server/adapters/fastapi"
+            className="font-mono text-xs text-neutral-600 underline decoration-dotted underline-offset-4 transition-colors hover:text-neutral-900 dark:text-white/70 dark:hover:text-white"
+          >
+            Works with your existing FastAPI app
+          </Link>
         </motion.div>
 
         {/* Actions */}

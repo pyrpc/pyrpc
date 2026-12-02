@@ -6,9 +6,6 @@ import Link from 'next/link';
 import { Check, Copy, Eye, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-const PYTHON_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg';
-const TS_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg';
-
 /* Syntax tokens, theme aware like the rest of the site:
    light mode draws near-ink monochrome with a green accent,
    dark mode keeps the Vesper palette on the near-black surface. */
@@ -19,6 +16,10 @@ const FN = 'text-neutral-600 dark:text-[#c9c9c9]';
 const STR = 'text-emerald-700 dark:text-[#97c983]';
 const TYPE = 'italic text-neutral-500 dark:text-[#a3a3a3]';
 const DIM = 'text-neutral-400 dark:text-[#6b6b6b]';
+
+const CLOSE_BRACE = '},';
+const CLOSE_CALL = '})';
+const CLOSE_CALL_COMMA = '}),';
 
 const AGENT_PROMPT = `Set up pyRPC in my project for end-to-end type safety between my Python backend and my TypeScript frontend (pyrpc-core on the server, @pyrpc/client on the client).
 
@@ -40,100 +41,102 @@ const AGENT_PROMPT = `Set up pyRPC in my project for end-to-end type safety betw
 
 const MCP_COMMAND = 'npx @pyrpc/mcp mcp';
 
-function LineNumbers({ count }: { count: number }) {
+function BeforeCode() {
+  return (
+    <pre className="font-mono text-[12.5px] leading-[1.85]">
+      <div>
+        <span className={KW}>const</span> <span className={CODE}>res</span> <span className={PUNCT}>=</span>{' '}
+        <span className={KW}>await</span> <span className={FN}>fetch</span>
+        <span className={PUNCT}>(</span><span className={STR}>&quot;/rpc&quot;</span><span className={PUNCT}>, {'{'}</span>
+      </div>
+      <div className="pl-4">
+        <span className={CODE}>method</span><span className={PUNCT}>:</span> <span className={STR}>&quot;POST&quot;</span><span className={PUNCT}>,</span>
+      </div>
+      <div className="pl-4">
+        <span className={CODE}>headers</span><span className={PUNCT}>:</span> <span className={PUNCT}>{'{ '}</span>
+        <span className={STR}>&quot;Content-Type&quot;</span><span className={PUNCT}>:</span> <span className={STR}>&quot;application/json&quot;</span>{' '}
+        <span className={PUNCT}>{CLOSE_BRACE}</span>
+      </div>
+      <div className="pl-4">
+        <span className={CODE}>body</span><span className={PUNCT}>:</span> <span className={FN}>JSON.stringify</span>
+        <span className={PUNCT}>({'{ '}</span><span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>1</span> <span className={PUNCT}>{CLOSE_CALL_COMMA}</span>
+      </div>
+      <div><span className={PUNCT}>{CLOSE_CALL}</span></div>
+      <div>&nbsp;</div>
+      <div>
+        <span className={KW}>const</span> <span className={CODE}>user</span> <span className={PUNCT}>=</span>{' '}
+        <span className={PUNCT}>(</span><span className={KW}>await</span> <span className={CODE}>res</span>
+        <span className={PUNCT}>.</span><span className={FN}>json</span><span className={PUNCT}>())</span>{' '}
+        <span className={KW}>as</span>{' '}
+        <span className="rounded bg-red-500/10 px-1 text-red-600 dark:text-red-400">any</span>
+      </div>
+      <div>
+        <span className={CODE}>user</span><span className={PUNCT}>.</span><span className={CODE}>name</span>{' '}
+        <span className={DIM}>{'// any'}</span>
+      </div>
+    </pre>
+  );
+}
+
+function AfterCode() {
+  return (
+    <pre className="font-mono text-[12.5px] leading-[1.85]">
+      <div>
+        <span className={KW}>const</span> <span className={CODE}>user</span> <span className={PUNCT}>=</span>{' '}
+        <span className={KW}>await</span> <span className={CODE}>api</span><span className={PUNCT}>.</span>
+        <span className={FN}>get_user</span><span className={PUNCT}>(</span><span className={TYPE}>1</span><span className={PUNCT}>)</span>
+      </div>
+      <div>&nbsp;</div>
+      <div>
+        <span className={DIM}>{'// user: User, generated from the Python signature'}</span>
+      </div>
+      <div>
+        <span className={CODE}>user</span><span className={PUNCT}>.</span><span className={CODE}>name</span>{' '}
+        <span className={DIM}>{'// string'}</span>
+      </div>
+    </pre>
+  );
+}
+
+function ComparisonPanel({
+  title,
+  badge,
+  tone,
+  children,
+}: {
+  title: string;
+  badge: string;
+  tone: 'before' | 'after';
+  children: React.ReactNode;
+}) {
   return (
     <div
-      aria-hidden
-      className="select-none border-r border-foreground/[0.08] pb-6 pl-4 pr-3 pt-4 text-right font-mono text-sm leading-[1.7] text-neutral-400 dark:text-[#4d4d4d]"
+      className={cn(
+        'flex min-w-0 flex-col overflow-hidden rounded-md border bg-neutral-50 dark:bg-[#050505]',
+        tone === 'before'
+          ? 'border-foreground/[0.08]'
+          : 'border-emerald-700/25 dark:border-emerald-400/25',
+      )}
     >
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i}>{i + 1}</div>
-      ))}
+      <div className="flex items-center justify-between gap-3 border-b border-foreground/[0.08] px-4 py-2">
+        <span className="font-sans text-[11px] font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          {title}
+        </span>
+        <span
+          className={cn(
+            'font-mono text-[10px]',
+            tone === 'before'
+              ? 'text-red-600/80 dark:text-red-400/80'
+              : 'text-emerald-700 dark:text-emerald-300',
+          )}
+        >
+          {badge}
+        </span>
+      </div>
+      <div className="min-w-0 flex-1 overflow-x-auto px-4 py-3">{children}</div>
     </div>
   );
 }
-
-function ServerCode() {
-  return (
-    <div className="font-mono text-sm leading-[1.7]">
-      <div>
-        <span className={KW}>from</span> <span className={CODE}>pyrpc_core</span> <span className={KW}>import</span> <span className={CODE}>rpc, model</span>
-      </div>
-      <div>&nbsp;</div>
-      <div>
-        <span className={DIM}>@model</span>
-      </div>
-      <div>
-        <span className={KW}>class</span> <span className={FN}>Post</span><span className={PUNCT}>:</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>int</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span className={CODE}>title</span><span className={PUNCT}>:</span> <span className={TYPE}>str</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span className={CODE}>published</span><span className={PUNCT}>:</span> <span className={TYPE}>bool</span> <span className={PUNCT}>=</span> <span className={KW}>False</span>
-      </div>
-      <div>&nbsp;</div>
-      <div>
-        <span className={DIM}>@rpc</span>
-      </div>
-      <div>
-        <span className={KW}>def</span> <span className={FN}>get_post</span><span className={PUNCT}>(</span><span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>int</span><span className={PUNCT}>)</span> <span className={KW}>-&gt;</span> <span className={FN}>Post</span><span className={PUNCT}>:</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span className={KW}>return</span> <span className={FN}>Post</span><span className={PUNCT}>(</span><span className={CODE}>id</span><span className={PUNCT}>=</span><span className={CODE}>id</span><span className={PUNCT}>,</span> <span className={CODE}>title</span><span className={PUNCT}>=</span><span className={STR}>&quot;Hello pyRPC&quot;</span><span className={PUNCT}>)</span>
-      </div>
-    </div>
-  );
-}
-
-function ClientCode() {
-  return (
-    <div className="font-mono text-sm leading-[1.7]">
-      <div>
-        <span className={KW}>import</span> <span className={PUNCT}>{'{'}</span> <span className={FN}>createClient</span><span className={PUNCT}>,</span> <span className={FN}>httpBatchLink</span> <span className={PUNCT}>{'}'}</span> <span className={KW}>from</span> <span className={STR}>&quot;@pyrpc/client&quot;</span><span className={PUNCT}>;</span>
-      </div>
-      <div>
-        <span className={KW}>import type</span> <span className={PUNCT}>{'{'}</span> <span className={FN}>Types</span> <span className={PUNCT}>{'}'}</span> <span className={KW}>from</span> <span className={STR}>&quot;@pyrpc/types&quot;</span><span className={PUNCT}>;</span>
-      </div>
-      <div>&nbsp;</div>
-      <div>
-        <span className={KW}>const</span> <span className={CODE}>api</span> <span className={KW}>=</span> <span className={FN}>createClient</span><span className={PUNCT}>&lt;</span><span className={FN}>Types</span><span className={PUNCT}>&gt;</span><span className={PUNCT}>({'{'}</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;<span className={CODE}>links</span><span className={PUNCT}>:</span> <span className={PUNCT}>[</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span className={FN}>httpBatchLink</span><span className={PUNCT}>({'{'}</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className={CODE}>url</span><span className={PUNCT}>:</span> <span className={STR}>&quot;http://localhost:8000&quot;</span><span className={PUNCT}>,</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;&nbsp;&nbsp;<span className={PUNCT}>{'}'}),</span>
-      </div>
-      <div>
-        &nbsp;&nbsp;<span className={PUNCT}>],</span>
-      </div>
-      <div><span className={PUNCT}>{'}'});</span></div>
-      <div>&nbsp;</div>
-      <div>
-        <span className={KW}>const</span> <span className={CODE}>post</span> <span className={KW}>=</span> <span className={KW}>await</span> <span className={CODE}>api</span><span className={PUNCT}>.</span><span className={FN}>get_post</span><span className={PUNCT}>({'{'}</span> <span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>1</span> <span className={PUNCT}>{'}'});</span>
-      </div>
-      <div>
-        <span className={CODE}>post</span><span className={PUNCT}>.</span><span className={CODE}>title</span><span className={PUNCT}>;</span>
-        <span className={DIM}>{' // '}<span className="underline decoration-dotted underline-offset-4">string</span></span>
-      </div>
-    </div>
-  );
-}
-
-const CODE_TABS = [
-  { label: 'server.py', icon: PYTHON_ICON, code: <ServerCode />, lines: 11 },
-  { label: 'client.ts', icon: TS_ICON, code: <ClientCode />, lines: 13 },
-];
 
 function AgentCopyButton({ text, withText }: { text: string; withText?: boolean }) {
   const [copied, setCopied] = useState(false);
@@ -250,27 +253,79 @@ const AGENT_TABS = [
 
 export default function HeroSection() {
   const [agentTab, setAgentTab] = useState(0);
-  const [codeTab, setCodeTab] = useState(0);
   const [promptOpen, setPromptOpen] = useState(false);
 
   const activeAgent = AGENT_TABS[agentTab];
-  const activeCode = CODE_TABS[codeTab];
 
   return (
-    <section className="flex min-h-[calc(100svh-6rem)] md:min-h-[calc(100svh-8rem)] w-full items-center px-6 pb-8 pt-40">
-      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-10 xl:gap-16">
-      {/* Left, headline, subcopy, actions, agent card */}
-      <div className="flex w-full flex-col items-center text-center lg:items-start lg:text-left">
-        <h1 className="text-balance text-4xl font-semibold tracking-tight leading-tight text-neutral-900 dark:text-white">
-          The type-safe bridge between Python and TypeScript.
-        </h1>
-        <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-neutral-600 dark:text-white/60">
-          Define your API once in Python. Consume it in TypeScript with end-to-end type safety. No schema
-          drift. No hand-written clients.
-        </p>
+    <section className="w-full px-6 pb-16 pt-28 md:pt-32">
+      <div className="mx-auto flex w-full max-w-[1100px] flex-col items-center">
+        <div className="mx-auto max-w-3xl text-center">
+          <h1 className="text-balance text-4xl font-semibold tracking-tight leading-tight text-neutral-900 dark:text-white">
+            The type-safe bridge between Python and TypeScript.
+          </h1>
+          <p className="mt-4 max-w-[52ch] mx-auto text-sm leading-relaxed text-neutral-600 dark:text-white/60">
+            Define your API once in Python. Consume it in TypeScript with end-to-end type safety. No schema
+            drift. No hand-written clients.
+          </p>
+        </div>
+
+        {/* 12 second demo, captions burned in so it works muted */}
+        <figure className="mt-8 w-full max-w-[1000px]">
+          <video
+            className="w-full rounded-md border border-foreground/[0.1] bg-neutral-950"
+            autoPlay
+            muted
+            loop
+            playsInline
+            controls
+            preload="metadata"
+            aria-label="Renaming a Python procedure from get_user to fetch_user and saving, after which the TypeScript call site reports TS2339."
+          >
+            <source src="/demo/pyrpc_demo_rename.mp4" type="video/mp4" />
+          </video>
+          <figcaption className="mt-3 text-center text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+            Rename <code className="font-mono text-[11px]">get_user</code> to{' '}
+            <code className="font-mono text-[11px]">fetch_user</code>, save, and the stale call fails to compile.
+          </figcaption>
+        </figure>
+
+        {/* The pain and the cure, side by side */}
+        <div className="mt-12 grid w-full gap-4 lg:grid-cols-2">
+          <ComparisonPanel title="Without pyRPC" badge="untyped" tone="before">
+            <BeforeCode />
+          </ComparisonPanel>
+          <ComparisonPanel title="With pyRPC" badge="generated types" tone="after">
+            <AfterCode />
+          </ComparisonPanel>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/docs/get-started/installation"
+            className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-6 py-2 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-neutral-200"
+          >
+            Get Started
+          </Link>
+          <Link href="/demo" className="shrink-0 self-center">
+            <div className="relative group cursor-pointer whitespace-nowrap px-6 py-2 sm:w-auto transition-all active:scale-[0.98]">
+              <div className="absolute top-0 left-[-8px] right-[-8px] h-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
+              <div className="absolute bottom-0 left-[-8px] right-[-8px] h-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
+              <div className="absolute left-0 top-[-8px] bottom-[-8px] w-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
+              <div className="absolute right-0 top-[-8px] bottom-[-8px] w-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
+              <div className="absolute bottom-[-10px] right-[-7px] font-mono text-[9px] text-neutral-400 dark:text-neutral-600 select-none transition-colors group-hover:text-neutral-500 dark:group-hover:text-neutral-400">
+                +
+              </div>
+              <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.03)_6px,rgba(0,0,0,0.03)_12px)] dark:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(255,255,255,0.03)_6px,rgba(255,255,255,0.03)_12px)] group-hover:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.06)_6px,rgba(0,0,0,0.06)_12px)] dark:group-hover:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(255,255,255,0.06)_6px,rgba(255,255,255,0.06)_12px)] transition-all" />
+              <span className="relative z-10 text-[13px] font-medium tracking-tight text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
+                See it in action
+              </span>
+            </div>
+          </Link>
+        </div>
 
         {/* CLI / Prompt / MCP, agent tab card */}
-        <div className="mt-8 w-full max-w-lg rounded-md border border-foreground/[0.1] relative overflow-hidden text-left">
+        <div className="mt-10 w-full max-w-lg rounded-md border border-foreground/[0.1] relative overflow-hidden text-left">
           <div className="flex items-center border-b border-foreground/[0.1]">
             {AGENT_TABS.map((t, i) => (
               <button
@@ -326,62 +381,6 @@ export default function HeroSection() {
         </div>
 
         <PromptModal open={promptOpen} onClose={() => setPromptOpen(false)} />
-
-        {/* Actions, below the agent tabs */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-          <Link
-            href="/docs/get-started/installation"
-            className="inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-md bg-neutral-900 px-6 py-2 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-neutral-200"
-          >
-            Get Started
-          </Link>
-          <Link href="/demo" className="shrink-0 self-center">
-            <div className="relative group cursor-pointer whitespace-nowrap px-6 py-2 sm:w-auto transition-all active:scale-[0.98]">
-              <div className="absolute top-0 left-[-8px] right-[-8px] h-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute bottom-0 left-[-8px] right-[-8px] h-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute left-0 top-[-8px] bottom-[-8px] w-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute right-0 top-[-8px] bottom-[-8px] w-[1px] bg-neutral-300 dark:bg-neutral-700 group-hover:bg-neutral-400 dark:group-hover:bg-neutral-500 transition-colors" />
-              <div className="absolute bottom-[-10px] right-[-7px] font-mono text-[9px] text-neutral-400 dark:text-neutral-600 select-none transition-colors group-hover:text-neutral-500 dark:group-hover:text-neutral-400">
-                +
-              </div>
-              <div className="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.03)_6px,rgba(0,0,0,0.03)_12px)] dark:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(255,255,255,0.03)_6px,rgba(255,255,255,0.03)_12px)] group-hover:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(0,0,0,0.06)_6px,rgba(0,0,0,0.06)_12px)] dark:group-hover:bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,rgba(255,255,255,0.06)_6px,rgba(255,255,255,0.06)_12px)] transition-all" />
-              <span className="relative z-10 text-[13px] font-medium tracking-tight text-neutral-800 dark:text-neutral-200 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
-                See it in action
-              </span>
-            </div>
-          </Link>
-        </div>
-      </div>
-
-      {/* Right, tabbed code window: server.py / client.ts — theme aware */}
-      <div className="w-full min-w-0">
-        <div className="w-full overflow-hidden border border-foreground/[0.08] bg-neutral-50 dark:bg-black">
-          <div className="flex items-stretch border-b border-foreground/[0.08]">
-            {CODE_TABS.map((t, i) => (
-              <button
-                key={t.label}
-                onClick={() => setCodeTab(i)}
-                className={cn(
-                  'flex cursor-pointer items-center gap-1.5 border-r border-foreground/[0.08] px-4 py-2 transition-colors',
-                  codeTab === i
-                    ? 'bg-neutral-100 dark:bg-white/[0.04] text-neutral-800 dark:text-[#dcdcdc]'
-                    : 'bg-transparent text-neutral-400 hover:text-neutral-600 dark:text-[#6b6b6b] dark:hover:text-[#a3a3a3]',
-                )}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={t.icon} alt="" className="h-3.5 w-3.5" />
-                <span className="font-mono text-[11px]">{t.label}</span>
-              </button>
-            ))}
-          </div>
-          <div className="flex h-[360px] overflow-hidden">
-            <LineNumbers count={activeCode.lines} />
-            <div className="min-w-0 flex-1 overflow-x-auto p-4 pl-3 pt-4">
-              {activeCode.code}
-            </div>
-          </div>
-        </div>
-      </div>
       </div>
     </section>
   );
