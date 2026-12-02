@@ -227,7 +227,7 @@ const AGENT_TABS = [
 export default function HeroSection() {
   const [agentTab, setAgentTab] = useState(0);
   const [promptOpen, setPromptOpen] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const activeAgent = AGENT_TABS[agentTab];
