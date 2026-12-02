@@ -1407,6 +1407,14 @@ const posts: Post[] = [
  readTime: '9 min',
  category: 'deep-dive',
  },
+ {
+ slug: 'packaging-mcp-expertise-as-a-skill',
+ title: 'Packaging MCP expertise as a skill: how pyrpc/mcp-skills was built',
+ description: 'A skill is a directory with a SKILL.md, and the description is the only part an agent sees. How the three MCP skills were written, the YAML colon that silently deleted one, and how the skills CLI makes them findable.',
+ date: 'December 2, 2026 at 11:00am',
+ readTime: '7 min',
+ category: 'deep-dive',
+ },
 ]
 
 // Lowercase search haystack per post, built once at module load instead of
