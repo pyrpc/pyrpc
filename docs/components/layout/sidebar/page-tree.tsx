@@ -43,6 +43,7 @@ const PAGE_ICONS: Record<string, string> = {
   '/docs/reference/architecture': 'Network',
   '/docs/reference/faq': 'Faq',
   '/docs/reference/further-reading': 'FurtherReading',
+  '/docs/reference/ci': 'GitHubActions',
   '/docs/ai-resources': 'AIRources',
   '/docs/ai-resources/llms-txt': 'ScrollText',
   '/docs/ai-resources/mcp': 'MCP',

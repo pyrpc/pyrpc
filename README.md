@@ -160,7 +160,7 @@ Run it as one CI step, or use the bundled action to post the report as a sticky 
 ## Documentation
 
 - [Docs site](https://pyrpc.com/docs) - guides, API reference, mental model
-- [CI contract gate](https://pyrpc.com/docs/get-started/ci) - fail the build when types drift
+- [CI contract gate](https://pyrpc.com/docs/reference/ci) - fail the build when types drift
 - [examples/](./examples/) - complete server and client implementations
 - [PYRPC.md](./PYRPC.md) - architecture, invariants, and contributor policy
 - [Changelog](https://pyrpc.com/changelog) - per-release changes
