@@ -1,6 +1,6 @@
 # pyRPC check action
 
-Runs [`pyrpc check`](https://pyrpc.com/docs/get-started/ci) on every pull
+Runs [`pyrpc check`](https://pyrpc.com/docs/reference/ci) on every pull
 request: the job fails when the committed `__pyrpc.ts` no longer matches the
 Python procedures, and the exact call sites the contract change breaks are
 posted once as a sticky comment that later pushes update in place instead of
