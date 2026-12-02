@@ -76,6 +76,42 @@ app = typer.Typer(
 )
 console = Console()
 
+# ── One-time star prompt ──────────────────────────────────────────────────────
+
+_STAR_MARKER_NAME = "star-shown"
+
+
+def _star_marker_path() -> Path:
+    """Return the marker file that records the star prompt was already shown."""
+    root = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+        os.path.expanduser("~"), ".config"
+    )
+    return Path(root) / "pyrpc" / _STAR_MARKER_NAME
+
+
+def _maybe_prompt_star() -> None:
+    """Ask for a star once per machine, after the first successful dev run.
+
+    Silent in CI and piped output, silent on every later run, and never fails
+    the session: the marker is best-effort and an unwritable home directory
+    only skips the prompt.
+    """
+    if not sys.stdout.isatty():
+        return
+    marker = _star_marker_path()
+    try:
+        if marker.exists():
+            return
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("1\n", encoding="utf-8")
+    except OSError:
+        return
+    console.print(
+        "  [dim]★ Star pyRPC if it saves you time: "
+        "[cyan]github.com/pyrpc/pyrpc[/cyan][/dim]"
+    )
+
+
 # ── Lazy imports ──────────────────────────────────────────────────────────────
 
 def _lazy_core():
@@ -1131,6 +1167,8 @@ def dev(
         server_proc = _start_server(spec)
         server_managed = True
         console.print(f"  [bold]pyRPC dev[/bold]  http://{host}:{port}/rpc")
+
+    _maybe_prompt_star()
 
     # ── Regen callback wired to current types module/output ──────────────────
     if client_dirs:
