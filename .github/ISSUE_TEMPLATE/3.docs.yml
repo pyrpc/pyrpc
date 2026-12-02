@@ -1,0 +1,50 @@
+name: Documentation
+description: Request changes related to the documentation
+title: "docs: "
+labels: ["docs"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Our documentation is far from perfect and needs improvements.
+        Do you see possible enhancements you'd like to share? Please file them here!
+        **Note:** For simple typos and similar, please file a PR fixing them instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Documentation area
+      description: Which documentation are you referring to?
+      options:
+        - docs/content/docs (guides and reference)
+        - docs/content/docs/ai-resources (AI resources)
+        - README / CONTRIBUTING
+        - examples
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: Area of Improvement
+      description: What is missing, unclear, or wrong?
+      placeholder: I would like to see in-depth documentation for how to use batch links.
+    validations:
+      required: true
+  - type: input
+    id: docs-link
+    attributes:
+      label: Link to related docs
+      description: Does documentation already exist? Please link that here.
+      placeholder: https://pyrpc.com/docs
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional information
+      description: Add any other information that may help us understand here.
+  - type: checkboxes
+    id: contributing
+    attributes:
+      label: Contributing
+      description: We welcome contributors in any shape or form. Would you be willing to improve the documentation yourself?
+      options:
+        - label: Yes, I'd be down to file a PR implementing the suggested changes
