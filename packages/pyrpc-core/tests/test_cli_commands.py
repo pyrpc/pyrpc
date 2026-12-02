@@ -202,6 +202,34 @@ def test_cli_serve():
 
 # ── dev ───────────────────────────────────────────────────────────────────────
 
+def test_dev_star_prompt_shows_once(tmp_path, monkeypatch):
+    """One star line after the first successful dev run, then never again."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    marker = tmp_path / "pyrpc" / "star-shown"
+
+    with mock.patch("pyrpc_core.cli.sys.stdout") as fake_stdout, \
+         mock.patch.object(cli_mod, "console") as fake_console:
+        fake_stdout.isatty.return_value = True
+        cli_mod._maybe_prompt_star()
+        assert marker.exists()
+        cli_mod._maybe_prompt_star()
+
+    fake_console.print.assert_called_once()
+
+
+def test_dev_star_prompt_silent_without_tty(tmp_path, monkeypatch):
+    """CI and piped runs never see the prompt and never write the marker."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+
+    with mock.patch("pyrpc_core.cli.sys.stdout") as fake_stdout, \
+         mock.patch.object(cli_mod, "console") as fake_console:
+        fake_stdout.isatty.return_value = False
+        cli_mod._maybe_prompt_star()
+
+    fake_console.print.assert_not_called()
+    assert not (tmp_path / "pyrpc").exists()
+
+
 def _nested_cfg(entrypoint="my_module:app", framework="fastapi", clients=None):
     cfg = {"backend": {"framework": framework, "entrypoint": entrypoint}}
     if clients is not None:
