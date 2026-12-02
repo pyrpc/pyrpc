@@ -1,10 +1,9 @@
 # MCP directory listings
 
-Publishing is one command per registry once you are signed in. This file holds
-the ready-to-paste entries and the one-time setup each one needs.
-
 `server.json` in the repository root is the official MCP registry manifest for
-`https://mcp.pyrpc.com/mcp`.
+`https://mcp.pyrpc.com/mcp`. The connector is live and healthy on Glama at
+`https://glama.ai/mcp/connectors/com.pyrpc.mcp/py-rpc-docs`, so both directory
+entries can use the real listing URL.
 
 ## Official MCP registry
 
@@ -30,45 +29,39 @@ immutable once published, so a republish needs a new version.
 ## awesome-remote-mcp-servers
 
 Remote-only servers go to
-[punkpeye/awesome-remote-mcp-servers](https://github.com/punkpeye/awesome-remote-mcp-servers),
-which is the list for "a hosted server you just connect to over a URL".
-`punkpeye/awesome-mcp-servers` is scoped to servers with a public GitHub
-repository that the reader installs and runs, so the hosted docs server belongs in
-the remote list instead.
+[punkpeye/awesome-remote-mcp-servers](https://github.com/punkpeye/awesome-remote-mcp-servers).
+That list accepts servers whose endpoint answers an unauthenticated MCP
+`initialize` handshake, which `https://mcp.pyrpc.com/mcp` does, and requires the
+Glama connector badge plus a star from the account that opens the PR.
 
-Entry for the `Documentation` category, alphabetical within it:
+Entry for the `Developer Tools` category, alphabetical, three lines:
 
 ```markdown
 - [pyRPC Docs](https://pyrpc.com/docs) `https://mcp.pyrpc.com/mcp`
-  [[image: pyRPC Docs MCP connector]](https://glama.ai/mcp/connectors/com.pyrpc/pyrpc-docs)
-  🔓 - Search and read the pyRPC documentation: typed RPC for Python and TypeScript.
+  [![pyRPC Docs MCP connector](https://glama.ai/mcp/connectors/com.pyrpc.mcp/py-rpc-docs/badges/score.svg)](https://glama.ai/mcp/connectors/com.pyrpc.mcp/py-rpc-docs)
+  🔓 - Search and read the pyRPC documentation with two read-only tools.
 ```
 
 PR title: `Add pyRPC Docs remote MCP server`
 
-PR body needs these two facts, because the merge is gated on them:
-
-- the Glama connector badge URL, after listing the server at
-  https://glama.ai/mcp/connectors
-- a star on punkpeye/awesome-remote-mcp-servers from the account that opens
-  the PR
-
-The CI job calls the endpoint with an MCP initialize request, so
-`https://mcp.pyrpc.com/mcp` must accept it without a login. It does: the docs
-server is read-only and unauthenticated.
+That list only merges a PR when the author's website links back to the Glama
+connector listing, and a README or the Glama page itself does not count. The
+linking page is `https://www.pyrpc.com/docs/ai-resources/mcp`, which now carries
+the link. Put that exact URL in the PR description.
 
 ## awesome-mcp-servers (local `pyrpc mcp`)
 
-The installable local server can be listed in the same list the request named.
-Its entry goes in `Developer Tools`, alphabetical:
+The installable local server belongs in `Developer Tools` of
+[punkpeye/awesome-mcp-servers](https://github.com/punkpeye/awesome-mcp-servers),
+alphabetical, with the language and scope markers:
 
 ```markdown
-- [pyrpc/pyrpc](https://github.com/pyrpc/pyrpc) [[image: pyrpc/pyrpc MCP server]](https://glama.ai/mcp/servers/pyrpc/pyrpc) 🐍 🏠 - Introspection, call checking and client codegen for pyRPC backends over stdio.
+- [pyrpc/pyrpc](https://github.com/pyrpc/pyrpc) [![pyrpc/pyrpc MCP server](https://glama.ai/mcp/servers/pyrpc/pyrpc/badges/score.svg)](https://glama.ai/mcp/servers/pyrpc/pyrpc) 🐍 🏠 🍎 🪟 🐧 - Introspection, call checking and client codegen for pyRPC backends over stdio.
 ```
 
 PR title: `Add pyRPC local MCP server`
 
 That list requires a Glama score badge in the entry and a backlink to the Glama
-server listing from the project README, and the bot redirects any entry whose link
-is not a `github.com` URL. Both are one-time setup: list the server at
-https://glama.ai/mcp/servers, then add the badge to `README.md`.
+server listing from the project README, and it redirects any entry whose link is
+not a `github.com` URL. The badge only resolves after the server is listed at
+https://glama.ai/mcp/servers, which is not done yet.
