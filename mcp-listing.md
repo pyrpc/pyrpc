@@ -80,6 +80,25 @@ Glama builds the repo it indexes. Keep the repository root buildable from a
 clean checkout and the stdio server startable with `pyrpc mcp`, since that is
 what the safety and quality checks run.
 
+`Dockerfile` and `.dockerignore` at the repository root are that build. The
+image installs the workspace with `uv sync --frozen --no-dev --package
+pyrpc-core --extra mcp`, runs as the non-root `app` user, and starts
+`pyrpc mcp` on stdio, so Glama's harness can call `initialize` and `tools/list`
+with nothing mounted. Build and check it locally with:
+
+```bash
+docker build -t pyrpc-mcp .
+printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"check","version":"0"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+  | docker run --rm -i pyrpc-mcp
+```
+
+Three tools come back: `introspect_project`, `check_call`, `run_codegen`. In
+the Glama admin Dockerfile page, point the build at this file and run the build
+test before pressing **Deploy**.
+
 `pyrpc` is an organization, so claiming the server listing needs a `glama.json`
 at the repository root with `maintainers` set to the GitHub account that should
 ow it. The badge and the directory entry work without the claim.
