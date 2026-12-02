@@ -1,35 +1,27 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/public/branding/png/pyrpc-wordmark-bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/public/branding/png/pyrpc-wordmark-bg-light.png" />
-    <img alt="pyRPC" src="docs/public/branding/png/pyrpc-wordmark-bg-light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="docs/public/branding/png/pyrpc-banner-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/public/branding/png/pyrpc-banner-light.png" />
+    <img alt="pyRPC: type-safe RPC for Python and TypeScript" src="docs/public/branding/png/pyrpc-banner-light.png" width="100%" />
   </picture>
+
+  <p>
+    <a href="https://pypi.org/project/pyrpc-core/">
+      <img src="https://img.shields.io/pypi/v/pyrpc-core?style=flat&colorA=000000&colorB=000000" alt="PyPI version" />
+    </a>
+    <a href="https://github.com/pyrpc/pyrpc/stargazers">
+      <img src="https://img.shields.io/github/stars/pyrpc/pyrpc?style=flat&colorA=000000&colorB=000000" alt="GitHub stars" />
+    </a>
+  </p>
+
+  <p>
+    <a href="https://pyrpc.com/docs"><b>Docs</b></a>
+    ·
+    <a href="https://pyrpc.com/changelog"><b>Changelog</b></a>
+    ·
+    <a href="https://x.com/pyrpc_dev"><b>Community</b></a>
+  </p>
 </div>
-
-<h1 align="center">
-  Type-safe RPC for Python &amp; TypeScript
-</h1>
-
-<h4 align="center">
-  One <code>@rpc</code> decorator defines the endpoint, generates TypeScript types, and validates every request at runtime.
-</h4>
-
-<p align="center">
-  <a href="https://pyrpc.com/docs"><b>Docs</b></a>
-  ·
-  <a href="https://pyrpc.com/changelog"><b>Changelog</b></a>
-  ·
-  <a href="https://x.com/pyrpc_dev"><b>Community</b></a>
-</p>
-
-<p align="center">
-  <a href="https://pypi.org/project/pyrpc-core/">
-    <img src="https://img.shields.io/pypi/v/pyrpc-core?style=flat&colorA=000000&colorB=000000" alt="PyPI version"/>
-  </a>
-  <a href="https://github.com/pyrpc/pyrpc/stargazers">
-    <img src="https://img.shields.io/github/stars/pyrpc/pyrpc?style=flat&colorA=000000&colorB=000000" alt="GitHub stars"/>
-  </a>
-</p>
 
 <div align="center">
   <img src="docs/public/demo/pyrpc_demo.gif" alt="pyRPC demo" width="100%" />
