@@ -60,10 +60,13 @@ ask users to fix something the tool can fix itself, or describe a command
 without quoting it.
 
 `<client>/__pyrpc.ts` is the user's committed, reviewable file. Its header names
-the generating command; output has stable ordering and no timestamps, absolute
-paths, machine names, or local tool versions. Regenerating an unchanged schema
-must produce no diff, and generated files must never be hand-edited. A diff
-larger than the schema change indicates a bug.
+the generating command, the pyRPC version that produced it, and the docs and
+repository links; that line is the surface most users see, because it lands in
+every review diff. Output has stable ordering and no timestamps, absolute paths,
+machine names, or other environment-specific values. Regenerating an unchanged
+schema with the same pyRPC version must produce no diff, and generated files
+must never be hand-edited. A diff larger than the schema change, or one caused
+by anything other than the pyRPC version in the header, indicates a bug.
 
 The executable examples and docs fences are also part of the product truth:
 examples are checked by `scripts/verify_examples.py`, and docs snippets marked
