@@ -257,9 +257,9 @@ export default function HeroSection() {
 
   return (
     <section className="w-full px-6 pb-14 pt-28 md:pt-32">
-      <div className="mx-auto grid w-full max-w-[1200px] items-start gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14">
-        {/* Left, editorial copy, actions, agent entry point */}
-        <div className="min-w-0">
+      <div className="mx-auto w-full max-w-[1200px]">
+        {/* Editorial copy, actions, agent entry point */}
+        <div className="min-w-0 max-w-[590px]">
           <h1 className="text-balance text-4xl font-semibold tracking-tight leading-[1.12] text-neutral-900 dark:text-white">
             The type-safe bridge between Python and TypeScript.
           </h1>
@@ -339,27 +339,32 @@ export default function HeroSection() {
 
           <PromptModal open={promptOpen} onClose={() => setPromptOpen(false)} />
         </div>
+      </div>
 
-        {/* Right, the pain and the cure as two halves of one editor surface */}
-        <div className="min-w-0 border border-foreground/[0.1] bg-neutral-50 dark:bg-[#050505]">
-          <div className="grid grid-cols-2 border-b border-foreground/[0.08]">
-            <div className="border-r border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+      {/* Compare the untyped fetch path with the generated typed client. */}
+      <section aria-label="Before and after pyRPC" className="mx-auto mt-14 w-full max-w-[1200px]">
+        <div className="mb-3 border-b border-foreground/[0.1] pb-2 font-mono text-[10px] uppercase tracking-wider text-foreground/55">
+          Before / after
+        </div>
+        <div className="grid min-w-0 grid-cols-1 border border-foreground/[0.1] sm:grid-cols-2">
+          <div className="min-w-0 border-b border-foreground/[0.1] bg-background sm:border-b-0 sm:border-r">
+            <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
               Without pyRPC
             </div>
-            <div className="px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              With pyRPC
-            </div>
-          </div>
-          <div className="grid min-h-[330px] grid-cols-1 divide-y divide-foreground/[0.08] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
             <CodePane lineCount={8}>
               <BeforeCode />
             </CodePane>
+          </div>
+          <div className="min-w-0 bg-foreground/[0.025]">
+            <div className="border-b border-foreground/[0.08] px-4 py-2 font-mono text-[10px] uppercase tracking-wider text-foreground/60">
+              With pyRPC
+            </div>
             <CodePane lineCount={4}>
               <AfterCode />
             </CodePane>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* The product, moving, at full width */}
       <figure className="mx-auto mt-14 w-full max-w-[1200px]">
@@ -368,7 +373,6 @@ export default function HeroSection() {
             Rename a procedure
           </span>
           <div className="flex items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-            <span>0:12</span>
             <button
               type="button"
               onClick={togglePlayback}
