@@ -1399,6 +1399,14 @@ const posts: Post[] = [
  readTime: '8 min',
  category: 'deep-dive',
  },
+ {
+ slug: 'listing-an-mcp-server',
+ title: 'Listing an MCP server: the registry, the directories, and the backlink rule',
+ description: 'Registry first, listing second, backlinks third, list entries last. How pyRPC got both MCP servers listed, the checks that prove a listing is real, and the order that avoids a week of waiting.',
+ date: 'December 2, 2026 at 9:00am',
+ readTime: '9 min',
+ category: 'deep-dive',
+ },
 ]
 
 // Lowercase search haystack per post, built once at module load instead of
