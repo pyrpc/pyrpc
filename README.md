@@ -157,6 +157,27 @@ Run it as one CI step, or use the bundled action to post the report as a sticky 
 
 ---
 
+## MCP server
+
+<a href="https://glama.ai/mcp/servers/pyrpc/pyrpc"><img src="https://glama.ai/mcp/servers/pyrpc/pyrpc/badges/score.svg" alt="pyRPC MCP server on Glama" /></a>
+
+`pyrpc mcp` runs a local MCP server over stdio so a coding agent works from your actual project instead of guessing. It exposes three tools:
+
+- `introspect_project` - procedures, models, routers and backend config
+- `check_call` - validate arguments for a procedure against the live schema before running it
+- `run_codegen` - regenerate the typed TypeScript client, dry run by default
+
+```bash
+uv add "pyrpc-core[mcp]"
+pyrpc mcp
+```
+
+Your client launches it from the project root. Point Claude Code, Cursor, VS Code, Codex or any other stdio client at `pyrpc mcp`. The [Glama listing](https://glama.ai/mcp/servers/pyrpc/pyrpc) shows the tools and the quality score, and [MCP Inspector](https://glama.ai/mcp/inspector) lets you try them without installing anything.
+
+This server is about your application. For pyRPC's own documentation, use the [remote documentation server](https://pyrpc.com/docs/ai-resources/mcp).
+
+---
+
 ## Documentation
 
 - [Docs site](https://pyrpc.com/docs) - guides, API reference, mental model

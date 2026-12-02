@@ -62,6 +62,24 @@ alphabetical, with the language and scope markers:
 PR title: `Add pyRPC local MCP server`
 
 That list requires a Glama score badge in the entry and a backlink to the Glama
-server listing from the project README, and it redirects any entry whose link is
-not a `github.com` URL. The badge only resolves after the server is listed at
-https://glama.ai/mcp/servers, which is not done yet.
+server listing from the project README, and it rejects any entry whose primary
+link is not a `github.com` URL.
+
+The server is listed at https://glama.ai/mcp/servers/pyrpc/pyrpc, and the
+`MCP server` section of `README.md` is the backlink.
+
+## Glama
+
+Two listings, one per surface:
+
+- Connector (remote docs server):
+  https://glama.ai/mcp/connectors/com.pyrpc.mcp/py-rpc-docs
+- Server (local `pyrpc mcp`): https://glama.ai/mcp/servers/pyrpc/pyrpc
+
+Glama builds the repo it indexes. Keep the repository root buildable from a
+clean checkout and the stdio server startable with `pyrpc mcp`, since that is
+what the safety and quality checks run.
+
+`pyrpc` is an organization, so claiming the server listing needs a `glama.json`
+at the repository root with `maintainers` set to the GitHub account that should
+ow it. The badge and the directory entry work without the claim.
