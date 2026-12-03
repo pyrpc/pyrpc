@@ -1411,9 +1411,25 @@ const posts: Post[] = [
  slug: 'packaging-mcp-expertise-as-a-skill',
  title: 'Packaging MCP expertise as a skill: how pyrpc/mcp-skills was built',
  description: 'A skill is a directory with a SKILL.md, and the description is the only part an agent sees. How the three MCP skills were written, the YAML colon that silently deleted one, and how the skills CLI makes them findable.',
- date: 'December 2, 2026 at 11:00am',
- readTime: '7 min',
- category: 'deep-dive',
+    date: 'December 2, 2026 at 11:00am',
+   readTime: '7 min',
+   category: 'deep-dive',
+  },
+ {
+  slug: 'the-dockerfile-we-closed',
+  title: 'The Dockerfile we closed: an image is not a listing',
+  description: 'A root Dockerfile built the local MCP server, answered initialize and tools/list over stdio, and was closed the same day. What the image proved, what it would have cost, and the drift it left in the surfaces map.',
+  date: 'December 3, 2026 at 9:00am',
+  readTime: '6 min',
+  category: 'deep-dive',
+ },
+ {
+  slug: 'one-map-ten-surfaces',
+  title: 'Ten surfaces, one fact: the map that keeps pyRPC in sync',
+  description: 'A table of source of truth, trigger, and check for ten places that repeat the same fact, an advisory script with five checks that found a real version drift on its first run, and the rule that keeps the map short.',
+  date: 'December 3, 2026 at 11:00am',
+  readTime: '8 min',
+  category: 'deep-dive',
  },
 ]
 
