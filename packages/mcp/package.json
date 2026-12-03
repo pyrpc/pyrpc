@@ -9,7 +9,7 @@
     "url": "git+https://github.com/pyrpc/pyrpc.git",
     "directory": "packages/mcp"
   },
-  "homepage": "https://pyrpc.dev/docs/ai-resources/mcp",
+  "homepage": "https://pyrpc.com/docs/ai-resources/mcp",
   "keywords": [
     "pyrpc",
     "mcp",
