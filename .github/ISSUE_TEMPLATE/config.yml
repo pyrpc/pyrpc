@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://pyrpc.com/docs
+    about: Guides, API reference, and the mental model. Check here before filing a bug report.
+  - name: Questions and ideas
+    url: https://github.com/pyrpc/pyrpc/discussions
+    about: Ask a question or discuss an idea with the community instead of opening an issue.
