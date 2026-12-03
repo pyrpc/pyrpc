@@ -136,16 +136,17 @@ surfaces: 5 checks, 1 findings
                 <h2 className="text-lg font-bold tracking-tight text-fd-foreground mt-10">The counterexample</h2>
                 <p>
                     The same day, a Dockerfile for the local MCP server was verified and closed.
-                    The map still names{' '}
+                    The map still named{' '}
                     <code className="text-fd-muted-foreground bg-fd-muted/50 px-1.5 py-0.5 rounded text-xs">Dockerfile</code>{' '}
-                    in the MCP distribution row, and the file is not in the repository, so the row
-                    is currently wrong and nothing failed because of it.
+                    in the MCP distribution row, so for a while the row pointed at a build
+                    recipe that was not in the repository, and nothing failed because of it.
                 </p>
                 <p>
                     That is the honest limit of the design. A map lists the places a fact is
-                    repeated; it does not create them and it does not delete them. The row will
-                    either be removed with the next MCP change or the image will come back, and
-                    either way the map is the place where that decision is visible.
+                    repeated; it does not create them and it does not delete them. The row was
+                    removed in a follow-up pull request, and the image can come back with a row
+                    and a check of its own. Either way the map is the place where that decision
+                    is visible.
                 </p>
 
                 <h2 className="text-lg font-bold tracking-tight text-fd-foreground mt-10">Adding a surface</h2>
