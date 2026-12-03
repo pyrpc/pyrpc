@@ -18,7 +18,7 @@ source, leave it alone.
 | Docs | `docs/content/docs/` | behavior, install, naming, or error text changes | `scripts/check_docs_code.py`, the `ai-docs` skill |
 | Landing page | `docs/app/(home)/` | the pitch, install command, or headline changes | `npm run lint --prefix docs` |
 | Blog | `docs/app/blog/` | a post announces the change, and it is registered in `docs/app/blog/page.tsx` | `npm run lint --prefix docs` |
-| MCP distribution | `packages/mcp/`, `server.json`, `mcp-listing.md`, `glama.json`, `Dockerfile` | MCP tools, install, or version changes | `scripts/check_surfaces.py`, the handshake in `mcp-listing.md` |
+| MCP distribution | `packages/mcp/`, `server.json`, `mcp-listing.md`, `glama.json` | MCP tools, install, or version changes | `scripts/check_surfaces.py`, the handshake in `mcp-listing.md` |
 | Skills pack | `github.com/pyrpc/skills` | a decision, a rule, or a docs link changes | `npx skills add pyrpc/skills --list`, `scripts/check_surfaces.py` |
 | Contributor skills | `.agents/skills/`, `.agents/AGENTS.md` | a workflow, a rule, or a skill changes | `python3 scripts/check_agent_docs.py` |
 | Architecture | `architecture/` | a component, boundary, or call path changes | review by hand, LikeC4 model |
