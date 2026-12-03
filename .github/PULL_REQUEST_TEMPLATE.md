@@ -27,7 +27,7 @@
 
 - [ ] Docs content (`docs/content/docs/`) and its derived LLM and MCP outputs
 - [ ] Landing page or blog (`docs/app/`)
-- [ ] MCP distribution (`server.json`, `mcp-listing.md`, `Dockerfile`)
+- [ ] MCP distribution (`server.json`, `mcp-listing.md`, `glama.json`)
 - [ ] Skills pack (`github.com/pyrpc/skills`)
 - [ ] Branding assets (`docs/public/branding/`)
 

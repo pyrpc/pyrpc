@@ -1186,7 +1186,7 @@ const posts: Post[] = [
  {
  slug: 'batch-requests-in-pyrpc',
  title: 'Batch requests in pyRPC: how they work and when to use them',
- description: 'A guide to batch RPC operations — what they look like on the wire, how the server processes them, and when httpBatchLink beats httpLink.',
+   description: 'A guide to batch RPC operations: what they look like on the wire, how the server processes them, and when httpBatchLink beats httpLink.',
  date: 'August 27, 2026 at 10:00am',
  readTime: '4 min',
  category: 'tutorial',
@@ -1194,7 +1194,7 @@ const posts: Post[] = [
  {
  slug: 'framework-type-annotations-vs-library-validation',
  title: 'When your framework validates before your library does',
- description: 'The FastAPI batch bug as a case study in double validation — why framework annotations can block library features, and how a one-line type fix resolves it.',
+   description: 'The FastAPI batch bug as a case study in double validation: why framework annotations can block library features, and how a one-line type fix resolves it.',
  date: 'August 27, 2026 at 9:30am',
  readTime: '5 min',
  category: 'deep-dive',
