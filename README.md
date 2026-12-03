@@ -24,7 +24,7 @@
 </div>
 
 <div align="center">
-  <img src="docs/public/demo/pyrpc_demo.gif" alt="pyRPC demo" width="100%" />
+  <video src="https://github.com/user-attachments/assets/753b85ab-5fb6-4039-9802-0368c49fca63" autoplay loop muted playsinline width="100%" aria-label="pyRPC demo: change a Python type, and TypeScript knows instantly"></video>
   <p align="center"><em>Change a Python type. TypeScript knows instantly.</em></p>
 </div>
 <br />
