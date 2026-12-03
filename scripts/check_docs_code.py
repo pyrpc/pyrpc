@@ -11,29 +11,46 @@ Two levels of enforcement, so docs cannot rot silently:
    enough to run in CI. Convention: use them for complete snippets such
    as server definitions from the quickstart.
 
-TypeScript blocks are counted for visibility but not yet compiled.
+3. TypeScript and JavaScript fences are syntax-checked with the workspace's
+   TypeScript compiler. Partial snippets may use an explicit nocheck marker.
 """
 
 import ast
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parent.parent / "docs" / "content" / "docs"
 
 FENCE = re.compile(r"```(python[^\n]*)\n(.*?)(?=```)", re.DOTALL)
-TS_FENCE = re.compile(r"```(?:ts|typescript|tsx)[^\n]*\n", re.DOTALL)
+TS_FENCE = re.compile(
+    r"^```(typescript|tsx|ts|js)(?=[ \t\n])([^\n]*)\n(.*?)^```[ \t]*$",
+    re.DOTALL | re.MULTILINE,
+)
 
 failures: list[str] = []
 parsed = executed = skipped = 0
-ts_blocks = 0
+ts_blocks = ts_skipped = 0
+ts_snippets: list[dict[str, str | int]] = []
 
 
 def check_file(path: Path) -> None:
-    global parsed, executed, skipped, ts_blocks
+    global parsed, executed, skipped, ts_blocks, ts_skipped
     text = path.read_text(encoding="utf-8")
-    ts_blocks += len(TS_FENCE.findall(text))
     rel = path.relative_to(DOCS.parent.parent.parent)
+    for match in TS_FENCE.finditer(text):
+        ts_blocks += 1
+        if "nocheck" in match.group(2).split():
+            ts_skipped += 1
+            continue
+        ts_snippets.append({
+            "path": str(rel),
+            "line": text.count("\n", 0, match.start()) + 1,
+            "language": match.group(1),
+            "code": match.group(3),
+        })
     for match in FENCE.finditer(text):
         info = match.group(1).strip()
         code = match.group(2)
@@ -67,15 +84,28 @@ def main() -> int:
     for path in files:
         check_file(path)
 
+    if ts_snippets:
+        try:
+            result = subprocess.run(
+                ["node", str(Path(__file__).with_name("check_ts_fences.cjs"))],
+                input=json.dumps(ts_snippets), text=True, capture_output=True,
+                check=False,
+            )
+            if result.returncode:
+                failures.extend(result.stdout.splitlines() or result.stderr.splitlines())
+        except OSError as exc:
+            failures.append(f"TypeScript check could not start: {exc}")
+
     print(f"{len(files)} mdx files | python fences: {parsed} parsed, "
-          f"{executed} executed, {skipped} nocheck | ts/js fences: {ts_blocks}")
+          f"{executed} executed, {skipped} nocheck | ts/js fences: "
+          f"{ts_blocks - ts_skipped} parsed, {ts_skipped} nocheck")
 
     if failures:
         print(f"\n{len(failures)} failure(s):")
         for f in failures:
             print(f"  FAIL {f}")
         return 1
-    print("all docs python fences verified")
+    print("all docs code fences verified")
     return 0
 
 
