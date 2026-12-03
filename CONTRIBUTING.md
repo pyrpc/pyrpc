@@ -36,10 +36,13 @@ pyrpc/
 ### Python Setup
 
 ```bash
-uv sync
+uv sync --all-extras --dev
 # or
-pip install -e packages/pyrpc-core -e packages/pyrpc-codegen -e packages/pyrpc-flask -e packages/pyrpc-fastapi -e packages/pyrpc-django-adapter
+pip install -e ".[dev]" -e packages/pyrpc-core -e packages/pyrpc-codegen -e packages/pyrpc-flask -e packages/pyrpc-fastapi -e packages/pyrpc-django-adapter
 ```
+
+The root workspace's `dev` extra provides pytest and the framework test
+dependencies. Install it with the editable packages when using pip.
 
 ### TypeScript Setup
 
