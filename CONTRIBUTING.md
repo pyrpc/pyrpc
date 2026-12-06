@@ -41,8 +41,8 @@ uv sync --all-extras --dev
 pip install -e ".[dev]" -e packages/pyrpc-core -e packages/pyrpc-codegen -e packages/pyrpc-flask -e packages/pyrpc-fastapi -e packages/pyrpc-django-adapter
 ```
 
-The root workspace's `dev` extra provides pytest and the framework test
-dependencies. Install it with the editable packages when using pip.
+The pip path installs pytest and the framework test dependencies from the root
+workspace's `dev` extra. Install it with the editable packages when using pip.
 
 ### TypeScript Setup
 
