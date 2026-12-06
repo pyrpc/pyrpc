@@ -27,6 +27,10 @@
 
 pyRPC is type-safe RPC between a Python backend and a TypeScript frontend. Write a function with a Python type, run `pyrpc dev`, and call it from TypeScript with full type safety. JSON-RPC 2.0 over HTTP, no schema files.
 
+### Why pyRPC
+
+Type safety between Python and TypeScript is still mostly manual. The usual choices are hand-written duplicate types, a schema file that must be maintained separately, or a generated client that drifts until CI catches it. pyRPC derives the runtime endpoint and the TypeScript types from the same Python function, so there is one definition and no schema step. The type the server validates is the type the client calls.
+
 ## Install
 
 ```bash
