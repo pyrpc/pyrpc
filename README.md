@@ -51,11 +51,20 @@ uv add pyrpc-core[mcp]       # MCP (AI agent integration)
 ### 1. Define your procedures
 
 ```python
-from pyrpc_core import rpc
+from pyrpc_core import rpc, model
+
+@model
+class User:
+    name: str
+    age: int
 
 @rpc.query
 def add(a: int, b: int) -> int:
     return a + b
+
+@rpc.query
+def greet(user: User) -> str:
+    return f"Hello, {user.name}!"
 ```
 
 ### 2. Start the dev server
@@ -79,6 +88,9 @@ const api = createClient<Types>({
 })
 const result = await api.add(10, 5)
 console.log(result)  // 15
+
+const greeting = await api.greet({ name: "pyRPC", age: 1 })
+console.log(greeting)  // "Hello, pyRPC!"
 ```
 
 Framework adapters (TanStack Query): `@pyrpc/react`, `@pyrpc/next`, `@pyrpc/vue`, `@pyrpc/svelte`.
@@ -100,6 +112,8 @@ from pyrpc_core import RPCClient
 with RPCClient("http://localhost:8000") as client:
     result = client.add(10, 5)
     print(f"Result: {result}")
+    greeting = client.greet({"name": "pyRPC", "age": 1})
+    print(greeting)
 ```
 
 ---
