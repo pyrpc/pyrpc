@@ -1,9 +1,5 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/public/branding/png/pyrpc-banner-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/public/branding/png/pyrpc-banner-light.png" />
-    <img alt="pyRPC: type-safe RPC for Python and TypeScript" src="docs/public/branding/png/pyrpc-banner-light.png" width="100%" />
-  </picture>
+  <img alt="pyRPC: type-safe RPC for Python and TypeScript" src="docs/public/branding/png/pyrpc-banner.jpeg" width="100%" />
 
   <p>
     <a href="https://pypi.org/project/pyrpc-core/">
@@ -22,12 +18,6 @@
     <a href="https://x.com/pyrpc_dev"><b>Community</b></a>
   </p>
 </div>
-
-<div align="center">
-  <video src="https://github.com/user-attachments/assets/753b85ab-5fb6-4039-9802-0368c49fca63" muted width="100%"></video>
-  <p align="center"><em>Change a Python type. TypeScript knows instantly.</em></p>
-</div>
-<br />
 
 ## Install
 
