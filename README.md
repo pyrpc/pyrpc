@@ -11,13 +11,19 @@
   </p>
 
   <p>
-    <a href="https://pyrpc.com/docs"><b>Docs</b></a>
+    <a href="https://pyrpc.com">Website</a>
     ·
-    <a href="https://pyrpc.com/changelog"><b>Changelog</b></a>
+    <a href="https://pyrpc.com/docs">Docs</a>
     ·
-    <a href="https://x.com/pyrpc_dev"><b>Community</b></a>
+    <a href="https://pyrpc.com/changelog">Changelog</a>
+    ·
+    <a href="https://github.com/pyrpc/pyrpc/issues">Issues</a>
+    ·
+    <a href="https://x.com/pyrpc_dev">Community</a>
   </p>
 </div>
+
+## pyRPC
 
 pyRPC is type-safe RPC between a Python backend and a TypeScript frontend. Write a function with a Python type, run `pyrpc dev`, and call it from TypeScript with full type safety. JSON-RPC 2.0 over HTTP, no schema files.
 
@@ -174,10 +180,12 @@ This server is about your application. For pyRPC's own documentation, use the [r
 
 pyRPC is a free and open source project licensed under the [MIT License](./LICENSE). You are free to do whatever you want with it.
 
-You can help continue its development by:
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) for repository setup, testing, documentation, and code style. You can help continue its development by:
 
 - [Contributing to the source code](./CONTRIBUTING.md)
+- [Setting up the repository and running tests](./CONTRIBUTING.md#testing)
 - [Suggesting new features and reporting issues](https://github.com/pyrpc/pyrpc/issues)
+- [Reading the AI policy](./CONTRIBUTING.md#ai-policy) before submitting AI-assisted work
 
 ## Security
 
