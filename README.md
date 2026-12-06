@@ -19,6 +19,8 @@
   </p>
 </div>
 
+pyRPC is type-safe RPC between a Python backend and a TypeScript frontend. Write a function with a Python type, run `pyrpc dev`, and call it from TypeScript with full type safety. JSON-RPC 2.0 over HTTP, no schema files.
+
 ## Install
 
 ```bash
