@@ -30,6 +30,7 @@
     "@eslint/js": "^10.0.1",
     "eslint": "^10.15.0",
     "likec4": "^1.61.1",
+    "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0"
   },
   "optionalDependencies": {

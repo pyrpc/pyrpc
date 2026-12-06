@@ -183,7 +183,7 @@ jobs:
           node-version: '20'
 
       - name: Install TypeScript checker
-        run: npm install --ignore-scripts
+        run: npm ci --ignore-scripts
 
       - uses: astral-sh/setup-uv@v7
         with:
