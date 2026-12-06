@@ -51,20 +51,11 @@ uv add pyrpc-core[mcp]       # MCP (AI agent integration)
 ### 1. Define your procedures
 
 ```python
-from pyrpc_core import rpc, model
-
-@model
-class User:
-    name: str
-    age: int
+from pyrpc_core import rpc
 
 @rpc.query
 def add(a: int, b: int) -> int:
     return a + b
-
-@rpc.query
-def greet(user: User) -> str:
-    return f"Hello, {user.name}!"
 ```
 
 ### 2. Start the dev server
