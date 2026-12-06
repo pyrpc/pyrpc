@@ -2,7 +2,7 @@
 
 Thank you for considering contributing to pyRPC. This guide will help you get started.
 
-## Development Setup
+## Repository Setup
 
 ### Prerequisites
 
@@ -108,7 +108,25 @@ Merging into `main` requires the `Test` workflow jobs to pass. Branch protection
 
 The same workflow also runs these informational (non-required) jobs: `lint-agents`, `lint-docs`, `lint-python` (ruff), `typecheck-python` (mypy), `coverage`, `examples-smoke`, and `docs-code`. Treat red as a review blocker even where protection does not.
 
-### Quality gates (local equivalents)
+## Testing
+
+Every package owns its tests, and CI runs the full matrix. Run the narrowest suite that covers your change.
+
+### Test suites
+
+| What you changed | Suite | Command |
+|------------------|-------|---------|
+| Core protocol, router, validation | Python, `pytest` | `uv run pytest packages/pyrpc-core/tests -q` |
+| One adapter | Python, `pytest` | `uv run pytest packages/pyrpc-fastapi/tests -q` (or `pyrpc-flask`, `pyrpc-django-adapter`) |
+| Codegen | Python, `pytest` | `uv run pytest packages/pyrpc-codegen/tests -q` |
+| `@pyrpc/client`, React, Next, Vue, Svelte | TypeScript, `vitest` | `npm run test --workspace=@pyrpc/client` (repeat per package) |
+| `@pyrpc/mcp` | TypeScript, `vitest` | `cd packages/mcp && npx vitest run` |
+| Examples | Python and TypeScript smoke checks | `uv pip install flask-cors django-cors-headers && uv run python scripts/verify_examples.py` |
+| Docs code fences | Syntax check and execution | `uv run python scripts/check_docs_code.py` |
+
+The Python suites are unit and integration tests: core covers the protocol, router, and validation invariants, adapters cover HTTP translation, and codegen covers type mapping. The TypeScript packages use vitest. `@pyrpc/types` contains generated declarations only and has no runtime tests.
+
+### Quality gates
 
 | Gate | Command |
 |------|---------|
@@ -128,6 +146,16 @@ Notes for contributors:
 - Coverage has a hard floor of 78% on the five Python packages; raise it when adding code, never lower it to make a PR pass.
 - Docs fences: every ```python block is syntax-checked; blocks marked ```python test are executed in CI and must be self-contained. Pseudo-code must opt out explicitly with ```python nocheck.
 - Dependency updates come from Dependabot (pip/npm/docs/actions, weekly, grouped minor+patch).
+
+## Documentation
+
+Product docs live in `docs/content/docs/`. That folder is the only authored copy: the docs site, the LLM text, the per-page Markdown, and the docs MCP all read from it at request time. Update the page that owns the fact, never a derived output or a second copy.
+
+```bash
+uv run python scripts/check_docs_code.py
+```
+
+README, `CONTRIBUTING.md`, `PYRPC.md`, and the agent docs are separate surfaces. Change the file that owns the fact and link to it from the others.
 
 ## Agent and DX docs
 
@@ -172,7 +200,17 @@ Approvals are not enforced by branch protection, but maintainers review contribu
 - Breaking changes without migration notes
 - Incidental reformatting unrelated to the change
 - A new flag, config key, or command that adds a step to the default path without a DX rationale
-- AI-generated code that obviously wasn't read by the author
+- AI-assisted code that was not read or understood by the author (see [AI Policy](#ai-policy))
+
+## AI Policy
+
+We welcome AI-assisted contributions, whether code or issue reports, as long as they solve a real problem.
+
+AI-assisted code must follow our coding standards and include appropriate tests and documentation. You should review and understand what you submit well enough to discuss it in review. PRs and issues that do not follow these guidelines will be closed.
+
+AI can reduce implementation effort, but it does not reduce the cost of review, long-term maintenance, compatibility, or support. We prioritize changes that align with the project's direction over the volume of code submitted.
+
+Disclose meaningful AI assistance in the PR description and name the tools you used. Expect reviewers to ask why a change is made, and answer from your own understanding rather than deferring to the model. Unreviewed generated output, including plausible but unrelated refactors, will be closed.
 
 ## Code style
 
