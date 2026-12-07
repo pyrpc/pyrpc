@@ -64,7 +64,7 @@ python manage.py check`}</pre>
                 <h2 className="text-lg font-bold tracking-tight text-fd-foreground mt-10">Honest edges</h2>
                 <ul className="list-disc pl-5 space-y-2">
                     <li>Example frontends are not installed in CI yet; twelve npm installs would dominate the pipeline. The Python side covers the pyRPC contract surface.</li>
-                    <li>TypeScript fences are counted (forty today) but not compiled. Same layering rationale: value first, noise never.</li>
+                    <li>TypeScript fences are syntax-checked today. Same layering rationale: value first, noise never.</li>
                 </ul>
 
                 <p>

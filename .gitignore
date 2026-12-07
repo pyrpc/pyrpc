@@ -167,5 +167,9 @@ pyrpc-client.json
 
 # agents
 plan.md
-.agents/
 skills-lock.json
+# local agent scratch, but the repo's own instructions and skills are tracked
+.agents/*
+!.agents/AGENTS.md
+!.agents/surfaces.md
+!.agents/skills/

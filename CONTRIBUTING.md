@@ -2,7 +2,7 @@
 
 Thank you for considering contributing to pyRPC. This guide will help you get started.
 
-## Development Setup
+## Repository Setup
 
 ### Prerequisites
 
@@ -36,10 +36,13 @@ pyrpc/
 ### Python Setup
 
 ```bash
-uv sync
+uv sync --all-extras --dev
 # or
-pip install -e packages/pyrpc-core -e packages/pyrpc-codegen -e packages/pyrpc-flask -e packages/pyrpc-fastapi -e packages/pyrpc-django-adapter
+pip install -e ".[dev]" -e packages/pyrpc-core -e packages/pyrpc-codegen -e packages/pyrpc-flask -e packages/pyrpc-fastapi -e packages/pyrpc-django-adapter
 ```
+
+The pip path installs pytest and the framework test dependencies from the root
+workspace's `dev` extra. Install it with the editable packages when using pip.
 
 ### TypeScript Setup
 
@@ -106,9 +109,27 @@ Open a draft PR early if you want feedback mid-flight. Mark "Ready for review" w
 
 Merging into `main` requires the `Test` workflow jobs to pass. Branch protection requires the `test-python` and `test-ts` checks (matched by check-run job name, not `Test / <job>`). The Python suite itself runs as a `test-python-matrix` job (OS x Python version); the plain `test-python` job is an aggregate gate over it, which is what keeps the protected name stable no matter how the matrix expands. If you rename or restructure jobs in `test.yml`, keep that pattern or update the branch-protection required checks to match exactly, otherwise every PR will silently fail to merge.
 
-The same workflow also runs these informational (non-required) jobs: `lint-docs`, `lint-python` (ruff), `typecheck-python` (mypy), `coverage`, `examples-smoke`, and `docs-code`. Treat red as a review blocker even where protection does not.
+The same workflow also runs these informational (non-required) jobs: `lint-agents`, `lint-docs`, `lint-python` (ruff), `typecheck-python` (mypy), `coverage`, `examples-smoke`, and `docs-code`. Treat red as a review blocker even where protection does not.
 
-### Quality gates (local equivalents)
+## Testing
+
+Every package owns its tests, and CI runs the full matrix. Run the narrowest suite that covers your change.
+
+### Test suites
+
+| What you changed | Suite | Command |
+|------------------|-------|---------|
+| Core protocol, router, validation | Python, `pytest` | `uv run pytest packages/pyrpc-core/tests -q` |
+| One adapter | Python, `pytest` | `uv run pytest packages/pyrpc-fastapi/tests -q` (or `pyrpc-flask`, `pyrpc-django-adapter`) |
+| Codegen | Python, `pytest` | `uv run pytest packages/pyrpc-codegen/tests -q` |
+| `@pyrpc/client`, React, Next, Vue, Svelte | TypeScript, `vitest` | `npm run test --workspace=@pyrpc/client` (repeat per package) |
+| `@pyrpc/mcp` | TypeScript, `vitest` | `cd packages/mcp && npx vitest run` |
+| Examples | Python and TypeScript smoke checks | `uv pip install flask-cors django-cors-headers && uv run python scripts/verify_examples.py` |
+| Docs code fences | Syntax check and execution | `uv run python scripts/check_docs_code.py` |
+
+The Python suites are unit and integration tests: core covers the protocol, router, and validation invariants, adapters cover HTTP translation, and codegen covers type mapping. The TypeScript packages use vitest. `@pyrpc/types` contains generated declarations only and has no runtime tests.
+
+### Quality gates
 
 | Gate | Command |
 |------|---------|
@@ -129,6 +150,40 @@ Notes for contributors:
 - Docs fences: every ```python block is syntax-checked; blocks marked ```python test are executed in CI and must be self-contained. Pseudo-code must opt out explicitly with ```python nocheck.
 - Dependency updates come from Dependabot (pip/npm/docs/actions, weekly, grouped minor+patch).
 
+## Documentation
+
+Product docs live in `docs/content/docs/`. That folder is the only authored copy: the docs site, the LLM text, the per-page Markdown, and the docs MCP all read from it at request time. Update the page that owns the fact, never a derived output or a second copy.
+
+```bash
+uv run python scripts/check_docs_code.py
+```
+
+README, `CONTRIBUTING.md`, `PYRPC.md`, and the agent docs are separate surfaces. Change the file that owns the fact and link to it from the others.
+
+## Agent and DX docs
+
+This repo keeps machine-facing instructions next to the human ones, with one source of truth per topic:
+
+| File | Purpose |
+|------|---------|
+| `AGENTS.md` | One-line root discovery pointer for agents that only read a root instruction file |
+| `.agents/AGENTS.md` | Repository facts: setup, commands, constraints, and which skill to load |
+| `.agents/skills/<name>/SKILL.md` and nearby reference files | Task-scoped procedures and supporting material for work that is easy to get wrong |
+| `.agents/skills/dx-review/SKILL.md` | The product DX bar, simplification test, and API review process |
+| `PYRPC.md` | Architecture, invariants, and the product thesis |
+
+`.agents/AGENTS.md` is a router, not a second handbook. Add facts that apply to nearly every task there; add a procedure to a skill; add a product rule to `PYRPC.md`, `ROADMAP.md`, or the DX review skill. If you change a stated rule, change it in one place and link to it from the others.
+
+Validate the set before pushing:
+
+```bash
+python3 scripts/check_agent_docs.py
+```
+
+This checks skill frontmatter, that every skill is listed in `.agents/AGENTS.md`, and that repository paths cited in these files still exist. It runs in CI as `lint-agents`.
+
+Prefer a check over a reminder. When a rule is repeatedly missed and can be verified mechanically, extend `scripts/check_agent_docs.py` or another validator instead of adding more prose.
+
 Approvals are not enforced by branch protection, but maintainers review contributor PRs and may ask for changes before merging.
 
 ## What gets merged faster
@@ -136,6 +191,7 @@ Approvals are not enforced by branch protection, but maintainers review contribu
 - Clear problem statement
 - Small, focused diff
 - Follows existing patterns (read 2-3 nearby files before writing yours)
+- Public API changes follow `.agents/skills/dx-review/SKILL.md`
 - All type-checks / lints / tests pass
 - Manual testing notes describing the steps you took
 
@@ -146,7 +202,18 @@ Approvals are not enforced by branch protection, but maintainers review contribu
 - New dependencies without justification
 - Breaking changes without migration notes
 - Incidental reformatting unrelated to the change
-- AI-generated code that obviously wasn't read by the author
+- A new flag, config key, or command that adds a step to the default path without a DX rationale
+- AI-assisted code that was not read or understood by the author (see [AI Policy](#ai-policy))
+
+## AI Policy
+
+We welcome AI-assisted contributions, whether code or issue reports, as long as they solve a real problem.
+
+AI-assisted code must follow our coding standards and include appropriate tests and documentation. You should review and understand what you submit well enough to discuss it in review. PRs and issues that do not follow these guidelines will be closed.
+
+AI can reduce implementation effort, but it does not reduce the cost of review, long-term maintenance, compatibility, or support. We prioritize changes that align with the project's direction over the volume of code submitted.
+
+Disclose meaningful AI assistance in the PR description and name the tools you used. Expect reviewers to ask why a change is made, and answer from your own understanding rather than deferring to the model. Unreviewed generated output, including plausible but unrelated refactors, will be closed.
 
 ## Code style
 

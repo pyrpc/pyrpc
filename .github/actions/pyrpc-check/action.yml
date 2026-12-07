@@ -1,0 +1,105 @@
+name: pyRPC check
+description: Fail when the committed __pyrpc.ts no longer matches the Python procedures, and comment the call sites the change breaks.
+
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  working-directory:
+    description: Directory containing pyrpc.json and the configured client roots.
+    required: false
+    default: "."
+  comment:
+    description: Post or update a sticky pull request comment with the report.
+    required: false
+    default: "true"
+
+outputs:
+  status:
+    description: Exit code reported by `pyrpc check`, 0 when the types are in sync.
+    value: ${{ steps.check.outputs.status }}
+  report:
+    description: Path to the captured report on the runner.
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v7
+
+    - name: Install project
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: uv sync
+
+    # The report is captured rather than streamed so the comment step can read
+    # it from a file: never interpolate results into shell source or into a
+    # workflow expression.
+    - name: Check the contract
+      id: check
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: |
+        set +e
+        report="$RUNNER_TEMP/pyrpc-check.txt"
+        uv run pyrpc check 2>&1 | tee "$report"
+        status="${PIPESTATUS[0]}"
+        {
+          echo "status=$status"
+          echo "report=$report"
+        } >> "$GITHUB_OUTPUT"
+        exit 0
+
+    # Fork pull requests get a read-only token, so they are skipped here; the
+    # check itself still fails the job. A comment that cannot be posted must
+    # never turn a passing contract into a failing job.
+    - name: Comment the report
+      if: ${{ github.event_name == 'pull_request' }}
+      continue-on-error: true
+      uses: actions/github-script@v9
+      env:
+        PYRPC_CHECK_STATUS: ${{ steps.check.outputs.status }}
+        PYRPC_CHECK_REPORT: ${{ steps.check.outputs.report }}
+        PYRPC_CHECK_COMMENT: ${{ inputs.comment }}
+      with:
+        script: |
+          const fs = require("fs");
+          const marker = "<!-- pyrpc-check -->";
+          if (process.env.PYRPC_CHECK_COMMENT !== "true") return;
+          const pr = context.payload.pull_request;
+          if (pr?.head?.repo?.full_name !== `${context.repo.owner}/${context.repo.repo}`) return;
+          const passed = process.env.PYRPC_CHECK_STATUS === "0";
+          const report = fs.readFileSync(process.env.PYRPC_CHECK_REPORT, "utf8").trim();
+          const body = [
+            marker,
+            passed
+              ? "**pyRPC check:** the committed `__pyrpc.ts` matches the Python procedures."
+              : "**pyRPC check:** the committed `__pyrpc.ts` does not match the Python procedures.",
+            "",
+            report
+              ? ["<details><summary>Report</summary>", "", "```", report.slice(0, 60000), "```", "", "</details>"].join("\n")
+              : "",
+          ].join("\n");
+          const { owner, repo } = context.repo;
+          const issue_number = context.issue.number;
+          const comments = await github.paginate(github.rest.issues.listComments, {
+            owner,
+            repo,
+            issue_number,
+            per_page: 100,
+          });
+          const existing = comments.find((comment) => comment.body?.includes(marker));
+          if (existing) {
+            await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+          } else {
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+          }
+
+    - name: Fail on contract drift
+      if: ${{ steps.check.outputs.status != '0' }}
+      shell: bash
+      env:
+        PYRPC_CHECK_STATUS: ${{ steps.check.outputs.status }}
+      run: exit "$PYRPC_CHECK_STATUS"

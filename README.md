@@ -1,41 +1,35 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/public/branding/png/pyrpc-wordmark-bg-dark.png" />
-    <source media="(prefers-color-scheme: light)" srcset="docs/public/branding/png/pyrpc-wordmark-bg-light.png" />
-    <img alt="pyRPC" src="docs/public/branding/png/pyrpc-wordmark-bg-light.png" />
-  </picture>
+  <img alt="pyRPC: type-safe RPC for Python and TypeScript" src="docs/public/branding/png/pyrpc-banner.jpeg" width="100%" />
+
+  <p>
+    <a href="https://pypi.org/project/pyrpc-core/">
+      <img src="https://img.shields.io/pypi/v/pyrpc-core?style=flat&colorA=000000&colorB=000000" alt="PyPI version" />
+    </a>
+    <a href="https://github.com/pyrpc/pyrpc/stargazers">
+      <img src="https://img.shields.io/github/stars/pyrpc/pyrpc?style=flat&colorA=000000&colorB=000000" alt="GitHub stars" />
+    </a>
+  </p>
+
+  <p>
+    <a href="https://pyrpc.com">Website</a>
+    ·
+    <a href="https://pyrpc.com/docs">Docs</a>
+    ·
+    <a href="https://pyrpc.com/changelog">Changelog</a>
+    ·
+    <a href="https://github.com/pyrpc/pyrpc/issues">Issues</a>
+    ·
+    <a href="https://x.com/pyrpc_dev">Community</a>
+  </p>
 </div>
 
-<h1 align="center">
-  Type-safe RPC for Python &amp; TypeScript
-</h1>
+## pyRPC
 
-<h4 align="center">
-  One <code>@rpc</code> decorator defines the endpoint, generates TypeScript types, and validates every request at runtime.
-</h4>
+pyRPC is type-safe RPC between a Python backend and a TypeScript frontend. Write a function with a Python type, run `pyrpc dev`, and call it from TypeScript with full type safety. JSON-RPC 2.0 over HTTP, no schema files.
 
-<p align="center">
-  <a href="https://pyrpc.com/docs"><b>Docs</b></a>
-  ·
-  <a href="https://pyrpc.com/changelog"><b>Changelog</b></a>
-  ·
-  <a href="https://x.com/pyrpc_dev"><b>Community</b></a>
-</p>
+### Why pyRPC
 
-<p align="center">
-  <a href="https://pypi.org/project/pyrpc-core/">
-    <img src="https://img.shields.io/pypi/v/pyrpc-core?style=flat&colorA=000000&colorB=000000" alt="PyPI version"/>
-  </a>
-  <a href="https://github.com/pyrpc/pyrpc/stargazers">
-    <img src="https://img.shields.io/github/stars/pyrpc/pyrpc?style=flat&colorA=000000&colorB=000000" alt="GitHub stars"/>
-  </a>
-</p>
-
-<div align="center">
-  <img src="docs/public/demo/pyrpc_demo.gif" alt="pyRPC demo" width="100%" />
-  <p align="center"><em>Change a Python type. TypeScript knows instantly.</em></p>
-</div>
-<br />
+Type safety between Python and TypeScript is still mostly manual. The usual choices are hand-written duplicate types, a schema file that must be maintained separately, or a generated client that drifts until CI catches it. pyRPC derives the runtime endpoint and the TypeScript types from the same Python function, so there is one definition and no schema step. The type the server validates is the type the client calls.
 
 ## Install
 
@@ -94,6 +88,9 @@ const api = createClient<Types>({
 })
 const result = await api.add(10, 5)
 console.log(result)  // 15
+
+const greeting = await api.greet({ name: "pyRPC", age: 1 })
+console.log(greeting)  // "Hello, pyRPC!"
 ```
 
 Framework adapters (TanStack Query): `@pyrpc/react`, `@pyrpc/next`, `@pyrpc/vue`, `@pyrpc/svelte`.
@@ -115,6 +112,8 @@ from pyrpc_core import RPCClient
 with RPCClient("http://localhost:8000") as client:
     result = client.add(10, 5)
     print(f"Result: {result}")
+    greeting = client.greet({"name": "pyRPC", "age": 1})
+    print(greeting)
 ```
 
 ---
@@ -133,9 +132,55 @@ Python @rpc decorator
 
 ---
 
+## Catch contract drift in CI
+
+`pyrpc check` fails when a committed `__pyrpc.ts` no longer matches the Python procedures, and prints the call sites the change breaks:
+
+```text
+✗ web/__pyrpc.ts is out of date
+  removed: get_user
+  added: fetch_user
+
+  2 call sites break against the new types
+    web/page.tsx:3:25
+      export const user = api.get_user(1)
+      TS2339 Property 'get_user' does not exist on type 'Types'.
+```
+
+Run it as one CI step, or use the bundled action to post the report as a sticky pull request comment:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: pyrpc/pyrpc/.github/actions/pyrpc-check@v0
+```
+
+---
+
+## MCP server
+
+<a href="https://glama.ai/mcp/servers/pyrpc/pyrpc"><img src="https://glama.ai/mcp/servers/pyrpc/pyrpc/badges/score.svg" alt="pyRPC MCP server on Glama" /></a>
+
+`pyrpc mcp` runs a local MCP server over stdio so a coding agent works from your actual project instead of guessing. It exposes three tools:
+
+- `introspect_project` - procedures, models, routers and backend config
+- `check_call` - validate arguments for a procedure against the live schema before running it
+- `run_codegen` - regenerate the typed TypeScript client, dry run by default
+
+```bash
+uv add "pyrpc-core[mcp]"
+pyrpc mcp
+```
+
+Your client launches it from the project root. Point Claude Code, Cursor, VS Code, Codex or any other stdio client at `pyrpc mcp`. The [Glama listing](https://glama.ai/mcp/servers/pyrpc/pyrpc) shows the tools and the quality score, and [MCP Inspector](https://glama.ai/mcp/inspector) lets you try them without installing anything.
+
+This server is about your application. For pyRPC's own documentation, use the [remote documentation server](https://pyrpc.com/docs/ai-resources/mcp).
+
+---
+
 ## Documentation
 
 - [Docs site](https://pyrpc.com/docs) - guides, API reference, mental model
+- [CI contract gate](https://pyrpc.com/docs/reference/ci) - fail the build when types drift
 - [examples/](./examples/) - complete server and client implementations
 - [PYRPC.md](./PYRPC.md) - architecture, invariants, and contributor policy
 - [Changelog](https://pyrpc.com/changelog) - per-release changes
@@ -144,10 +189,12 @@ Python @rpc decorator
 
 pyRPC is a free and open source project licensed under the [MIT License](./LICENSE). You are free to do whatever you want with it.
 
-You can help continue its development by:
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) for repository setup, testing, documentation, and code style. You can help continue its development by:
 
 - [Contributing to the source code](./CONTRIBUTING.md)
+- [Setting up the repository and running tests](./CONTRIBUTING.md#testing)
 - [Suggesting new features and reporting issues](https://github.com/pyrpc/pyrpc/issues)
+- [Reading the AI policy](./CONTRIBUTING.md#ai-policy) before submitting AI-assisted work
 
 ## Security
 

@@ -76,6 +76,42 @@ app = typer.Typer(
 )
 console = Console()
 
+# ── One-time star prompt ──────────────────────────────────────────────────────
+
+_STAR_MARKER_NAME = "star-shown"
+
+
+def _star_marker_path() -> Path:
+    """Return the marker file that records the star prompt was already shown."""
+    root = os.environ.get("XDG_CONFIG_HOME") or os.path.join(
+        os.path.expanduser("~"), ".config"
+    )
+    return Path(root) / "pyrpc" / _STAR_MARKER_NAME
+
+
+def _maybe_prompt_star() -> None:
+    """Ask for a star once per machine, after the first successful dev run.
+
+    Silent in CI and piped output, silent on every later run, and never fails
+    the session: the marker is best-effort and an unwritable home directory
+    only skips the prompt.
+    """
+    if not sys.stdout.isatty():
+        return
+    marker = _star_marker_path()
+    try:
+        if marker.exists():
+            return
+        marker.parent.mkdir(parents=True, exist_ok=True)
+        marker.write_text("1\n", encoding="utf-8")
+    except OSError:
+        return
+    console.print(
+        "  [dim]★ Star pyRPC if it saves you time: "
+        "[cyan]github.com/pyrpc/pyrpc[/cyan][/dim]"
+    )
+
+
 # ── Lazy imports ──────────────────────────────────────────────────────────────
 
 def _lazy_core():
@@ -519,7 +555,7 @@ def _extract_schema_from_module(module: str) -> dict:
         raise typer.Exit(code=1)
     return {
         name: {
-            "name": s.name, "doc": s.doc or "",
+            "name": s.name, "doc": s.doc or "", "kind": getattr(s, "kind", "query"),
             "parameters": [{"name": p.name, "type": p.type, "required": p.required,
                             "default": p.default, "schema": p.schema_} for p in s.parameters],
             "return_type": s.return_type, "return_schema": s.return_schema,
@@ -773,6 +809,184 @@ def codegen(
     console.print('  import type {{ Types }} from "@pyrpc/types"')
 
 
+def _display_path(path: str, cwd: str) -> str:
+    """Report paths relative to the project root, with forward slashes.
+
+    ``relpath`` raises on Windows when the two paths are on different drives,
+    which is common when a client lives outside the project. Fall back to the
+    absolute path there rather than failing to print a call site.
+    """
+    try:
+        relative = os.path.relpath(path, cwd)
+    except ValueError:
+        relative = path
+    return relative.replace(os.sep, "/")
+
+
+def _print_procedure_diff(diff) -> None:
+    if diff.empty:
+        console.print("  the generated file differs from the current procedures")
+        return
+    for label, names in (
+        ("removed", diff.removed),
+        ("added", diff.added),
+        ("changed", diff.changed),
+    ):
+        if names:
+            console.print(f"  {label}: {', '.join(names)}")
+
+
+def _print_diagnostic(diagnostic, result, cwd: str) -> None:
+    if diagnostic.path:
+        console.print(
+            f"    [bold]{_display_path(diagnostic.path, cwd)}:"
+            f"{diagnostic.line}:{diagnostic.column}[/bold]"
+        )
+        source = result.source_lines.get((diagnostic.path, diagnostic.line))
+        if source:
+            console.print(f"      {source}")
+        console.print(f"      [dim]{diagnostic.code}[/dim] {diagnostic.message}")
+        return
+    console.print(f"    [dim]{diagnostic.code}[/dim] {diagnostic.message}")
+
+
+def _print_contract_errors(result, cwd: str) -> tuple[int, int]:
+    """Print what the regenerated types break. Returns (call sites, other errors)."""
+    types_path = os.path.abspath(str(result.types_path))
+
+    def _is(diagnostic, path: str) -> bool:
+        return bool(diagnostic.path) and os.path.abspath(diagnostic.path) == path
+
+    in_generated = [d for d in result.diagnostics if _is(d, types_path)]
+    located = [d for d in result.diagnostics if d.path and not _is(d, types_path)]
+    sites = [d for d in located if not d.path.endswith(".json")]
+    config = [d for d in located if d.path.endswith(".json")]
+    unlocated = [d for d in result.diagnostics if not d.path]
+
+    if in_generated:
+        console.print(
+            "  [red]✗[/red] the regenerated __pyrpc.ts does not type-check. "
+            "That is a pyRPC codegen bug, not a problem in your project."
+        )
+    if sites:
+        plural = "s" if len(sites) != 1 else ""
+        console.print()
+        console.print(f"  [red]{len(sites)} call site{plural} break against the new types[/red]")
+        for diagnostic in sites:
+            _print_diagnostic(diagnostic, result, cwd)
+    others = config + unlocated
+    if others:
+        console.print()
+        console.print("  [red]TypeScript reported errors that are not call sites:[/red]")
+        for diagnostic in others:
+            _print_diagnostic(diagnostic, result, cwd)
+    return len(sites), len(others) + len(in_generated)
+
+
+@app.command()
+def check():
+    """Fail when the committed __pyrpc.ts no longer matches your Python procedures.
+
+    Regenerates the types in memory, compares them with every configured
+    client's committed __pyrpc.ts, and type-checks a client against the new
+    types when they differ, so the report names the call sites a contract
+    change breaks.
+
+    Nothing is written: __pyrpc.ts is restored exactly as it was found. The
+    command prompts for nothing, starts no server, and exits 1 on stale types
+    or a failing type check, which is what a CI gate needs.
+    """
+    cwd = os.getcwd()
+    cfg_path = _find_config()
+    if cfg_path is None:
+        console.print(f"[red]✗[/red] No pyrpc.json found in {cwd} or any parent directory.")
+        console.print("  [yellow]→[/yellow] Run `pyrpc dev` once to create it.")
+        raise typer.Exit(1)
+
+    cfg = _read_config() or {}
+    spec = parse_backend(cfg)
+    if spec is None:
+        console.print(f"[red]✗[/red] {cfg_path} has no valid backend section.")
+        console.print("  [yellow]→[/yellow] Run `pyrpc dev --reconfigure` to rewrite it.")
+        raise typer.Exit(1)
+
+    client_dirs = [c["root"] for c in clients_from_config(cfg)]
+    if not client_dirs:
+        console.print(f"[red]✗[/red] {cfg_path} declares no clients, so there is nothing to check.")
+        console.print("  [yellow]→[/yellow] Run `pyrpc dev --reconfigure` to add a client root.")
+        raise typer.Exit(1)
+
+    try:
+        types_module = resolve_types_module(spec)
+    except BackendConfigError as e:
+        console.print(f"[red]✗[/red] {e}")
+        raise typer.Exit(1) from e
+
+    _lazy_core()
+    _import_module(types_module)
+    schemas = get_registry_schema(default_router)
+    if not schemas:
+        console.print(f"[red]✗[/red] No procedures registered by {types_module}.")
+        console.print(
+            "  [yellow]→[/yellow] Check that `backend.types_module` in pyrpc.json imports "
+            "the module that defines your `@rpc` procedures."
+        )
+        raise typer.Exit(1)
+
+    from pyrpc_codegen import generate_typescript_client
+
+    from .check import check_clients
+
+    regenerated = generate_typescript_client(schemas)
+    results = check_clients([Path(client).resolve() for client in client_dirs], regenerated)
+
+    failures = 0
+    broken_sites = 0
+    other_errors = 0
+    for result in results:
+        rel = _display_path(str(result.types_path), cwd)
+        if not result.stale and result.error is None:
+            continue
+        failures += 1
+        if result.stale:
+            state = "missing" if result.missing else "out of date"
+            console.print(f"[red]✗[/red] [bold]{rel}[/bold] is {state}")
+            _print_procedure_diff(result.diff)
+        if result.error is not None:
+            # The diff above is the gate's core signal, so it is reported even
+            # when the client cannot be type-checked.
+            console.print(f"[red]✗[/red] [bold]{rel}[/bold]: {result.error}")
+            continue
+        sites, others = _print_contract_errors(result, cwd)
+        broken_sites += sites
+        other_errors += others
+
+    if failures:
+        console.print()
+        if broken_sites:
+            console.print(
+                "  [yellow]→[/yellow] Run `pyrpc dev` to regenerate the types, "
+                "then fix the call sites above."
+            )
+        elif other_errors:
+            console.print(
+                "  [yellow]→[/yellow] Run `pyrpc dev` to regenerate the types, "
+                "then fix the TypeScript errors above."
+            )
+        else:
+            console.print(
+                "  [yellow]→[/yellow] Run `pyrpc dev` to regenerate the types, "
+                "then commit __pyrpc.ts."
+            )
+        raise typer.Exit(1)
+
+    procedures = f"{len(schemas)} procedure" + ("s" if len(schemas) != 1 else "")
+    clients = f"{len(results)} client" + ("s" if len(results) != 1 else "")
+    console.print(
+        f"  [green]✓[/green]  types in sync  [dim]({procedures}, {clients})[/dim]"
+    )
+
+
 @app.command("watch")
 def watch_command(
     module: str = typer.Argument(None, help="Types module override (reads pyrpc.json if omitted)"),
@@ -953,6 +1167,8 @@ def dev(
         server_proc = _start_server(spec)
         server_managed = True
         console.print(f"  [bold]pyRPC dev[/bold]  http://{host}:{port}/rpc")
+
+    _maybe_prompt_star()
 
     # ── Regen callback wired to current types module/output ──────────────────
     if client_dirs:

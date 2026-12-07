@@ -13,14 +13,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.11", "3.12", "3.13"]
+        os: [ubuntu-latest, macos-26-intel, windows-latest]
+        python-version: ["3.11", "3.15"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
 
@@ -33,7 +33,7 @@ jobs:
       # need Node on PATH. setup-node also installs to a space-free location,
       # avoiding a cmd.exe quoting bug in jsonc-edit 0.2.1 where
       # shutil.which("npm") resolves to "C:\Program Files\nodejs\npm.cmd".
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '20'
 
@@ -62,15 +62,15 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       - name: Install dependencies
         run: uv sync --all-extras --dev
@@ -82,18 +82,49 @@ jobs:
           --cov=pyrpc_fastapi --cov=pyrpc_flask --cov=pyrpc_django
           --cov-report=term-missing --cov-fail-under=78
 
-  typecheck-python:
+  # The repository's own contract gate: every example with a pyrpc.json has a
+  # committed __pyrpc.ts, and this fails when one of them goes stale.
+  contract-drift:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
+
+      - name: Install dependencies
+        run: uv sync --all-extras --dev
+
+      # No Node install: an in-sync file needs no type check, and a stale one
+      # still names the procedures that changed. The call-site list is a local
+      # step for the developer, where the client's dependencies already exist.
+      - name: Check every example's committed types
+        run: |
+          set -euo pipefail
+          while IFS= read -r config; do
+            directory="$(dirname "$config")"
+            echo "::group::$directory"
+            (cd "$directory" && uv run pyrpc check)
+            echo "::endgroup::"
+          done < <(find examples -name pyrpc.json -not -path '*/node_modules/*' | sort)
+
+  typecheck-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
 
       - name: Install dependencies
         run: uv sync --all-extras --dev
@@ -104,15 +135,15 @@ jobs:
   lint-python:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       - name: Install dependencies
         run: uv sync --all-extras --dev
@@ -123,15 +154,15 @@ jobs:
   examples-smoke:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       - name: Install dependencies
         run: uv sync --all-extras --dev
@@ -145,15 +176,22 @@ jobs:
   docs-code:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v3
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+
+      - name: Install TypeScript checker
+        run: npm ci --ignore-scripts
+
+      - uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
 
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          python-version: "3.15"
 
       - name: Install dependencies
         run: uv sync --all-extras --dev
@@ -167,10 +205,10 @@ jobs:
   test-ts:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
 
@@ -189,13 +227,25 @@ jobs:
       - name: ESLint packages
         run: npm run lint:packages
 
+  lint-agents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+
+      - name: Validate agent docs and skills
+        run: python scripts/check_agent_docs.py
+
   lint-docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
 

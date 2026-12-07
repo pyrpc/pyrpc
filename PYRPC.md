@@ -40,6 +40,7 @@ pyRPC is a Python-first RPC system with TypeScript reach. It gives you type safe
 - **Framework adapters, not framework lock-in**  -  the core knows nothing about FastAPI, Flask, or Django. Adapters translate HTTP into core calls.
 - **Standards-based transport**  -  JSON-RPC 2.0 is not incidental. It is the protocol contract.
 - **Validation at runtime**  -  Pydantic v2 validates every parameter and return value. The type definitions in TypeScript are derived from the same introspection that powers runtime validation.
+- **DX is a feature**  -  the product is judged by its first five minutes: one install, one command, one config file, zero schemas. Abstraction is added when it removes a decision from the developer, not when it relocates one. The bar and its review checklist live in `.agents/skills/dx-review/SKILL.md`.
 
 ### What pyRPC is not
 
@@ -100,6 +101,9 @@ The alias `"@pyrpc/types": ["./__pyrpc.ts"]` is injected into each client's `tsc
 
 **pyrpc dev is the single dev command.**
 `pyrpc dev` reads `pyrpc.json`, probes `host:port` to see if a server is already running (if so it attaches watcher-only; otherwise it resolves a framework-native launch: uvicorn for fastapi/asgi targets, `flask --app <module:app> run` for Flask, `manage.py runserver` for Django), regenerates types for every client on every `.py` save (reloading edited modules so the types reflect the latest code), watches `pyrpc.json` itself, diffs the parsed backend spec on change, and restarts the native server or re-wires codegen without ending the session. It also exposes an interactive console. `pyrpc watch` is the watcher-only variant for developers who manage their own server, and accepts an explicit `--module` without a config file. Neither command requires flags after first run; `--yes` with optional `--framework`/`--module`/`--client` makes setup fully non-interactive for CI.
+
+**The contract gate never writes.**
+`pyrpc check` regenerates the types in memory, compares them with each client's committed `__pyrpc.ts`, and type-checks a client against the new types only when the two differ. It leaves the working tree exactly as it found it, so CI and a developer's machine get the same answer, and a stale `__pyrpc.ts` is reported with the call sites the contract change breaks. Exit code 1 means the change has not landed everywhere it needs to.
 
 **Versioning is lockstep.**
 All PyPI packages and all npm packages release together at the same version. Drift between Python and npm package versions is a release bug, not an inconvenience. The `scripts/release.mjs` script enforces this.
@@ -191,6 +195,10 @@ Report vulnerabilities via GitHub private advisory: https://github.com/pyrpc/pyr
 
 ## Files that reference this document
 
+- `AGENTS.md`  -  root discovery pointer for coding agents
+- `.agents/AGENTS.md`  -  repository instructions for coding agents
+- `.agents/skills/dx-review/SKILL.md`  -  product DX standard and API review checklist
+- `.agents/skills/`  -  task procedures and topic references for coding agents
 - `README.md`  -  front door, product messaging
 - `CONTRIBUTING.md`  -  PR flow, development setup
 - `ROADMAP.md`  -  future direction, non-goals

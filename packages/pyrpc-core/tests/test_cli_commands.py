@@ -93,6 +93,23 @@ def test_cli_codegen_module():
     mock_save.assert_called_once_with(schemas, mock.ANY)
 
 
+def test_codegen_schema_keeps_procedure_kinds():
+    """Regression: the codegen dict path dropped `kind`, so every mutation was
+    written as a query and `pyrpc check` reported the file as stale forever."""
+    @rpc.mutation
+    def create_thing(name: str) -> str:
+        return name
+
+    with mock.patch("pyrpc_core.cli._import_module"):
+        schema = cli_mod._extract_schema_from_module("anything")
+
+    assert schema["create_thing"]["kind"] == "mutation"
+
+    from pyrpc_codegen import generate_typescript_client
+    content = generate_typescript_client(schema)
+    assert 'create_thing: "mutation"' in content
+
+
 def test_cli_codegen_custom_client(tmp_path):
     schemas = {"ping": {"name": "ping", "parameters": [], "return_type": "str", "return_schema": {}, "doc": ""}}
     out = str(tmp_path / "custom")
@@ -184,6 +201,34 @@ def test_cli_serve():
 
 
 # ── dev ───────────────────────────────────────────────────────────────────────
+
+def test_dev_star_prompt_shows_once(tmp_path, monkeypatch):
+    """One star line after the first successful dev run, then never again."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    marker = tmp_path / "pyrpc" / "star-shown"
+
+    with mock.patch("pyrpc_core.cli.sys.stdout") as fake_stdout, \
+         mock.patch.object(cli_mod, "console") as fake_console:
+        fake_stdout.isatty.return_value = True
+        cli_mod._maybe_prompt_star()
+        assert marker.exists()
+        cli_mod._maybe_prompt_star()
+
+    fake_console.print.assert_called_once()
+
+
+def test_dev_star_prompt_silent_without_tty(tmp_path, monkeypatch):
+    """CI and piped runs never see the prompt and never write the marker."""
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+
+    with mock.patch("pyrpc_core.cli.sys.stdout") as fake_stdout, \
+         mock.patch.object(cli_mod, "console") as fake_console:
+        fake_stdout.isatty.return_value = False
+        cli_mod._maybe_prompt_star()
+
+    fake_console.print.assert_not_called()
+    assert not (tmp_path / "pyrpc").exists()
+
 
 def _nested_cfg(entrypoint="my_module:app", framework="fastapi", clients=None):
     cfg = {"backend": {"framework": framework, "entrypoint": entrypoint}}
@@ -741,7 +786,7 @@ def _write_broken_project(root: Path, source: str) -> None:
 def test_import_module_user_error_points_at_file_and_line(tmp_path, monkeypatch, capfd):
     """A NameError in user code must surface the file/line, not importlib frames."""
     _purge_app_modules()
-    _write_broken_project(tmp_path, "class Foo:\n    value: MissingType\n")
+    _write_broken_project(tmp_path, "class Foo:\n    value = MissingType\n")
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(typer.Exit) as exc_info:
@@ -791,7 +836,7 @@ def test_report_internal_error_keeps_full_traceback(tmp_path, capfd):
 def test_cli_inspect_broken_module_shows_clean_error(tmp_path, monkeypatch):
     """The inspect command exits 1 with a concise error for a broken module."""
     _purge_app_modules()
-    _write_broken_project(tmp_path, "value: MissingType\n")
+    _write_broken_project(tmp_path, "value = MissingType\n")
     monkeypatch.chdir(tmp_path)
 
     result = runner.invoke(app, ["inspect", "app.main"])
