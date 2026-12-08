@@ -13,8 +13,8 @@ const MCP_CLIENTS = [
   { name: "OpenCode", icon: "https://cdn.simpleicons.org/opencode" },
 ];
 
-const LogosList = () => (
-  <ul className="m-0 flex shrink-0 items-center gap-8 p-0 px-4">
+const LogosList = ({ ariaHidden = false }: { ariaHidden?: boolean }) => (
+  <ul aria-hidden={ariaHidden || undefined} className="m-0 flex shrink-0 items-center gap-8 p-0 px-4">
     {MCP_CLIENTS.map((client) => (
       <li key={client.name} className="m-0 flex list-none items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -38,10 +38,12 @@ export default function McpClientsBar() {
         <p className="w-[146px] shrink-0 text-[15px] font-medium leading-snug tracking-extra-tight text-neutral-500 dark:text-neutral-400 lg:w-32">
           Connect MCP clients to pyRPC:
         </p>
-        <div className="relative mx-auto w-full min-w-0 overflow-hidden lg:max-w-none lg:px-8 md:px-5">
+        <div className="relative mx-auto w-full min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] lg:max-w-none lg:px-8 md:px-5">
           <div className="flex w-max animate-[scroll-logos_45s_linear_infinite] hover:[animation-play-state:paused]">
             <LogosList />
-            <LogosList />
+            {/* Second pass exists only to loop the scroll; keep it out of the
+                accessibility tree so clients are announced once. */}
+            <LogosList ariaHidden />
           </div>
         </div>
       </div>

@@ -35,7 +35,7 @@ const FEATURES: {
 }[] = [
     {
       index: '01',
-      title: 'Automatic typesafety.',
+      title: 'Automatic type safety.',
       description: 'Server-side changes surface as client errors before you even save the file.',
       href: '/docs/get-started/quickstart',
     },

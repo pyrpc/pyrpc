@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { onTabKeyDown } from './tab-keys';
 
 /**
  * Quickstart, steps in a left column; clicking one swaps the code window
@@ -93,7 +94,7 @@ export default function QuickstartSection({
           transition={{ duration: 0.4 }}
           className="text-xl font-semibold tracking-tight leading-snug text-neutral-900 dark:text-[var(--heading-dark)]"
         >
-          Ship in three commands.
+          Ship in three steps.
         </motion.h2>
         <p className="font-sans text-sm leading-relaxed text-neutral-600 dark:text-white/80">
           From zero to a type-safe API in under two minutes.
@@ -102,15 +103,26 @@ export default function QuickstartSection({
 
       <div className="mx-auto flex flex-col md:flex-row max-w-[1200px] gap-8 px-6 pt-10 md:gap-0 md:px-10">
         {/* Step list and description */}
-        <div className="w-full flex-shrink-0 flex flex-col md:w-[320px] lg:w-[360px] md:border-l md:border-r md:border-foreground/[0.08] dark:md:border-white/[0.06]">
+        <div
+          role="tablist"
+          aria-label="Quickstart steps"
+          aria-orientation="vertical"
+          className="w-full flex-shrink-0 flex flex-col md:w-[320px] lg:w-[360px] md:border-l md:border-r md:border-foreground/[0.08] dark:md:border-white/[0.06]"
+        >
           {STEPS.map((s, i) => (
             <button
               key={s.label}
+              role="tab"
+              id={`quickstart-tab-${i}`}
+              aria-selected={active === i}
+              aria-controls="quickstart-panel"
+              tabIndex={active === i ? 0 : -1}
+              onKeyDown={(e) => onTabKeyDown(e, i, STEPS.length, setActive, 'vertical')}
               onClick={() => {
                 setActive(i);
                 setCopied(false);
               }}
-              className={`relative cursor-pointer border-t border-foreground/[0.08] dark:border-white/[0.06] px-4 py-4 md:px-6 md:py-5 text-left transition-colors ${
+              className={`relative cursor-pointer border-t border-foreground/[0.08] dark:border-white/[0.06] px-4 py-4 md:px-6 md:py-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-400 dark:focus-visible:ring-neutral-500 ${
                 active === i
                   ? 'bg-foreground/[0.02]'
                   : 'hover:bg-foreground/[0.015]'
@@ -147,7 +159,12 @@ export default function QuickstartSection({
               transition={{ duration: 0.22 }}
               className="w-full"
             >
-              <div className="w-full overflow-hidden border border-foreground/[0.08] bg-neutral-50 dark:bg-black dark:border-white/[0.06]">
+              <div
+                role="tabpanel"
+                id="quickstart-panel"
+                aria-labelledby={`quickstart-tab-${active}`}
+                className="w-full overflow-hidden border border-foreground/[0.08] bg-neutral-50 dark:bg-black dark:border-white/[0.06]"
+              >
                 <div className="flex items-center justify-between border-b border-foreground/[0.08] px-4 py-2 dark:border-white/[0.06]">
                   <span className="flex items-center gap-1.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -157,7 +174,7 @@ export default function QuickstartSection({
                   <button
                     onClick={copy}
                     aria-label="Copy code"
-                    className="cursor-pointer text-neutral-500 transition-colors hover:text-neutral-900 dark:text-[#8a8a8a] dark:hover:text-[#dcdcdc]"
+                    className="cursor-pointer rounded-sm text-neutral-500 transition-colors hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 dark:text-[#8a8a8a] dark:hover:text-[#dcdcdc] dark:focus-visible:ring-neutral-500"
                   >
                     {copied ? (
                       <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-[#97c983]" />
@@ -166,7 +183,7 @@ export default function QuickstartSection({
                     )}
                   </button>
                 </div>
-                <div className="h-[460px] overflow-x-auto whitespace-pre p-5 font-mono text-sm leading-[1.75]">
+                <div className="min-h-[260px] overflow-x-auto whitespace-pre-wrap p-5 font-mono text-[12px] leading-[1.75] sm:h-[460px] sm:text-sm">
                   {step.code}
                 </div>
               </div>

@@ -24,8 +24,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased bg-background text-foreground" suppressHydrationWarning>
         <RootProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[400] focus:rounded-md focus:bg-neutral-900 focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-neutral-400 focus:ring-offset-2 dark:focus:bg-white dark:focus:text-black dark:focus:ring-neutral-500 dark:focus:ring-offset-black"
+          >
+            Skip to content
+          </a>
           <SiteHeader />
-          <main className="relative z-10">
+          <main id="main-content" tabIndex={-1} className="relative z-10 focus:outline-none">
             <NonDocsLayout>
               {children}
             </NonDocsLayout>
