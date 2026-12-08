@@ -7,8 +7,8 @@ import { Check, Copy, Eye, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { onTabKeyDown } from './tab-keys';
 
-const PYTHON_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg';
-const TS_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg';
+const PYTHON_ICON = '/logos/tech/python.svg';
+const TS_ICON = '/logos/tech/typescript.svg';
 
 /* Syntax tokens, theme aware like the rest of the site:
    light mode draws near-ink monochrome with a green accent,

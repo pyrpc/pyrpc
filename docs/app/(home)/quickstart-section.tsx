@@ -10,8 +10,8 @@ import { onTabKeyDown } from './tab-keys';
  * Quickstart, steps in a left column; clicking one swaps the code window
  * on the right. The window matches the hero IDE: always dark, Vesper theme.
  */
-const PYTHON_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg';
-const TS_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg';
+const PYTHON_ICON = '/logos/tech/python.svg';
+const TS_ICON = '/logos/tech/typescript.svg';
 
 const Command = ({ children }: { children: React.ReactNode }) => (
   <code className="inline-block rounded border border-neutral-200 bg-neutral-100 px-1.5 py-0.5 font-mono text-[13px] font-medium text-neutral-800 dark:border-white/10 dark:bg-white/[0.06] dark:text-white/90">

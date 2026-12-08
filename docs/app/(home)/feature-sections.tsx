@@ -3,18 +3,19 @@
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 
+/* Committed under public/ so the landing page makes no third-party icon
+   requests. Same artwork the CDNs served before. */
 export const LOGO = {
-  nextjs: 'https://cdn.simpleicons.org/nextdotjs/black',
-  react: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg',
-  vuejs: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vuejs/vuejs-original.svg',
-  svelte: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/svelte/svelte-original.svg',
-  astro: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/astro/astro-original.svg',
-  fastapi: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/fastapi/fastapi-original.svg',
-  flask: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/flask/flask-original.svg',
-  django: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/django/django-plain.svg',
-  python: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg',
-  typescript:
-    'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg',
+  nextjs: '/logos/tech/nextjs.svg',
+  react: '/logos/tech/react.svg',
+  vuejs: '/logos/tech/vue.svg',
+  svelte: '/logos/tech/svelte.svg',
+  astro: '/logos/tech/astro.svg',
+  fastapi: '/logos/tech/fastapi.svg',
+  flask: '/logos/tech/flask.svg',
+  django: '/logos/tech/django.svg',
+  python: '/logos/tech/python.svg',
+  typescript: '/logos/tech/typescript.svg',
 };
 
 export const FRAMEWORKS = [
