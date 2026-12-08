@@ -25,9 +25,15 @@ export default function HomeClient({
 }) {
   return (
     <div className="text-fd-foreground font-sans min-h-screen overflow-x-hidden">
-      {/* Ambient background, a single soft glow, nothing else */}
+      {/* Ambient surface: one soft lift behind the headline over two graded dot
+          fields. A fine 12px lattice sits close to the top and a coarser 24px
+          lattice carries further down; both align on the same grid and dissolve
+          before they reach the content, so the canvas reads as a surface rather
+          than a flat fill. */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0">
-        <div className="absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(60%_100%_at_50%_0%,rgba(0,0,0,0.035),transparent_70%)] dark:bg-[radial-gradient(60%_100%_at_50%_0%,rgba(255,255,255,0.05),transparent_70%)]" />
+        <div className="absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(50%_100%_at_50%_0%,rgba(0,0,0,0.035),transparent_72%)] dark:bg-[radial-gradient(50%_100%_at_50%_0%,rgba(255,255,255,0.055),transparent_72%)]" />
+        <div className="absolute inset-x-0 top-0 h-[980px] [background-image:radial-gradient(circle,rgba(0,0,0,0.13)_0.5px,transparent_0.5px)] [background-size:24px_24px] [mask-image:radial-gradient(ellipse_85%_72%_at_50%_0%,#000_8%,transparent_88%)] dark:[background-image:radial-gradient(circle,rgba(255,255,255,0.17)_0.5px,transparent_0.5px)]" />
+        <div className="absolute inset-x-0 top-0 h-[620px] [background-image:radial-gradient(circle,rgba(0,0,0,0.16)_0.5px,transparent_0.5px)] [background-size:12px_12px] [mask-image:radial-gradient(ellipse_58%_52%_at_50%_0%,#000_0%,transparent_66%)] dark:[background-image:radial-gradient(circle,rgba(255,255,255,0.2)_0.5px,transparent_0.5px)]" />
       </div>
 
       <div className="relative z-10">

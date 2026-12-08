@@ -14,7 +14,6 @@ function formatCount(n: number): string {
 
 export default function CTASection() {
   const [stars, setStars] = useState<number | null>(null);
-  const [downloads, setDownloads] = useState<number | null>(null);
   const [totalDownloads, setTotalDownloads] = useState<number | null>(null);
 
   useEffect(() => {
@@ -25,17 +24,18 @@ export default function CTASection() {
 
     fetch('/api/downloads')
       .then((r) => r.json())
-      .then((d) => {
-        setDownloads(d.downloads ?? null);
-        setTotalDownloads(d.total ?? null);
-      })
+      .then((d) => setTotalDownloads(d.total ?? null))
       .catch(() => {});
   }, []);
 
+  // Lead with the number that reads as traction. Star counts stay hidden until
+  // they are worth showing, and a monthly figure this early only undercuts it.
+  const STAR_THRESHOLD = 100;
   const stats = [
-    { value: downloads !== null ? formatCount(downloads) : '--', suffix: '/ month' },
     { value: totalDownloads !== null ? formatCount(totalDownloads) : '--', suffix: 'downloads' },
-    { value: stars !== null ? formatCount(stars) : '--', suffix: 'stars' },
+    ...(stars !== null && stars >= STAR_THRESHOLD
+      ? [{ value: formatCount(stars), suffix: 'GitHub stars' }]
+      : []),
   ];
 
   return (
@@ -62,7 +62,8 @@ export default function CTASection() {
           className="mt-5 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-white/80"
         >
           Define procedures in Python. Consume them in TypeScript with full type
-          safety. No schema drift, no codegen pipelines.
+          safety. Types are generated from your Python source, so there is no
+          schema file to keep in sync.
         </motion.p>
 
         {/* Usage metadata, inline mono stats above a dashed rule */}
@@ -71,7 +72,7 @@ export default function CTASection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.4, delay: 0.08 }}
-          className="mt-10 grid w-full max-w-lg grid-cols-3 gap-4 border-t border-dashed border-neutral-300 dark:border-white/[0.16] pt-5"
+          className="mt-10 flex w-full max-w-lg flex-wrap items-center justify-center gap-x-8 gap-y-2 border-t border-dashed border-neutral-300 pt-5 dark:border-white/[0.16]"
         >
           {stats.map((s) => (
             <div key={s.suffix} className="font-mono text-sm">
@@ -91,7 +92,7 @@ export default function CTASection() {
         >
           <Link
             href="/docs/get-started/installation"
-            className="inline-flex items-center justify-center rounded-md bg-neutral-900 px-8 py-2.5 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] dark:bg-white dark:text-black dark:hover:bg-neutral-200"
+            className="inline-flex items-center justify-center rounded-md bg-neutral-900 px-8 py-3 text-sm font-medium tracking-tight text-white transition-all hover:bg-neutral-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:bg-white dark:text-black dark:hover:bg-neutral-200 dark:focus-visible:ring-neutral-300 dark:focus-visible:ring-offset-[#060606]"
           >
             Get Started
           </Link>
@@ -101,7 +102,7 @@ export default function CTASection() {
             href="https://github.com/pyrpc/pyrpc"
             target="_blank"
             rel="noopener noreferrer"
-            className="group relative inline-flex items-center justify-center rounded-md px-6 py-2.5 text-sm font-medium tracking-tight text-neutral-900 dark:text-white"
+            className="group relative inline-flex items-center justify-center rounded-md px-6 py-3 text-sm font-medium tracking-tight text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-background dark:text-white dark:focus-visible:ring-neutral-500 dark:focus-visible:ring-offset-[#060606]"
           >
             <span
               aria-hidden

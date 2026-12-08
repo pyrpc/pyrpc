@@ -1,20 +1,23 @@
 "use client";
 
+/* Icons are committed under public/ so the marquee does not hit third-party
+   CDNs on every page load. The list renders them behind a monochrome filter,
+   so the source fill colour is irrelevant. */
 const MCP_CLIENTS = [
-  { name: "Claude", icon: "https://cdn.simpleicons.org/anthropic" },
-  { name: "Cursor", icon: "https://cdn.simpleicons.org/cursor" },
-  { name: "VS Code", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" },
-  { name: "Windsurf", icon: "https://cdn.simpleicons.org/windsurf" },
-  { name: "Cline", icon: "https://cdn.simpleicons.org/cline" },
-  { name: "Zed", icon: "https://cdn.simpleicons.org/zedindustries" },
-  { name: "Codex", icon: "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/openai.svg" },
-  { name: "Grok", icon: "https://cdn.simpleicons.org/x" },
-  { name: "Antigravity", icon: "https://cdn.simpleicons.org/googlegemini" },
-  { name: "OpenCode", icon: "https://cdn.simpleicons.org/opencode" },
+  { name: "Claude", icon: "/logos/mcp-clients/anthropic.svg" },
+  { name: "Cursor", icon: "/logos/mcp-clients/cursor.svg" },
+  { name: "VS Code", icon: "/logos/mcp-clients/vscode.svg" },
+  { name: "Windsurf", icon: "/logos/mcp-clients/windsurf.svg" },
+  { name: "Cline", icon: "/logos/mcp-clients/cline.svg" },
+  { name: "Zed", icon: "/logos/mcp-clients/zed.svg" },
+  { name: "Codex", icon: "/logos/mcp-clients/openai.svg" },
+  { name: "Grok", icon: "/logos/mcp-clients/x.svg" },
+  { name: "Antigravity", icon: "/logos/mcp-clients/gemini.svg" },
+  { name: "OpenCode", icon: "/logos/mcp-clients/opencode.svg" },
 ];
 
-const LogosList = () => (
-  <ul className="m-0 flex shrink-0 items-center gap-8 p-0 px-4">
+const LogosList = ({ ariaHidden = false }: { ariaHidden?: boolean }) => (
+  <ul aria-hidden={ariaHidden || undefined} className="m-0 flex shrink-0 items-center gap-8 p-0 px-4">
     {MCP_CLIENTS.map((client) => (
       <li key={client.name} className="m-0 flex list-none items-center gap-2.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -38,10 +41,12 @@ export default function McpClientsBar() {
         <p className="w-[146px] shrink-0 text-[15px] font-medium leading-snug tracking-extra-tight text-neutral-500 dark:text-neutral-400 lg:w-32">
           Connect MCP clients to pyRPC:
         </p>
-        <div className="relative mx-auto w-full min-w-0 overflow-hidden lg:max-w-none lg:px-8 md:px-5">
+        <div className="relative mx-auto w-full min-w-0 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_6%,#000_94%,transparent)] lg:max-w-none lg:px-8 md:px-5">
           <div className="flex w-max animate-[scroll-logos_45s_linear_infinite] hover:[animation-play-state:paused]">
             <LogosList />
-            <LogosList />
+            {/* Second pass exists only to loop the scroll; keep it out of the
+                accessibility tree so clients are announced once. */}
+            <LogosList ariaHidden />
           </div>
         </div>
       </div>
