@@ -78,7 +78,7 @@ function ServerCode() {
       </div>
       <div>&nbsp;</div>
       <div>
-        <span className={DIM}>@rpc</span>
+        <span className={DIM}>@rpc.query</span>
       </div>
       <div>
         <span className={KW}>def</span> <span className={FN}>get_post</span><span className={PUNCT}>(</span><span className={CODE}>id</span><span className={PUNCT}>:</span> <span className={TYPE}>int</span><span className={PUNCT}>)</span> <span className={KW}>-&gt;</span> <span className={FN}>Post</span><span className={PUNCT}>:</span>

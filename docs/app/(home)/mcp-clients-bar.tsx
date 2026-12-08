@@ -1,16 +1,19 @@
 "use client";
 
+/* Icons are committed under public/ so the marquee does not hit third-party
+   CDNs on every page load. The list renders them behind a monochrome filter,
+   so the source fill colour is irrelevant. */
 const MCP_CLIENTS = [
-  { name: "Claude", icon: "https://cdn.simpleicons.org/anthropic" },
-  { name: "Cursor", icon: "https://cdn.simpleicons.org/cursor" },
-  { name: "VS Code", icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" },
-  { name: "Windsurf", icon: "https://cdn.simpleicons.org/windsurf" },
-  { name: "Cline", icon: "https://cdn.simpleicons.org/cline" },
-  { name: "Zed", icon: "https://cdn.simpleicons.org/zedindustries" },
-  { name: "Codex", icon: "https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/openai.svg" },
-  { name: "Grok", icon: "https://cdn.simpleicons.org/x" },
-  { name: "Antigravity", icon: "https://cdn.simpleicons.org/googlegemini" },
-  { name: "OpenCode", icon: "https://cdn.simpleicons.org/opencode" },
+  { name: "Claude", icon: "/logos/mcp-clients/anthropic.svg" },
+  { name: "Cursor", icon: "/logos/mcp-clients/cursor.svg" },
+  { name: "VS Code", icon: "/logos/mcp-clients/vscode.svg" },
+  { name: "Windsurf", icon: "/logos/mcp-clients/windsurf.svg" },
+  { name: "Cline", icon: "/logos/mcp-clients/cline.svg" },
+  { name: "Zed", icon: "/logos/mcp-clients/zed.svg" },
+  { name: "Codex", icon: "/logos/mcp-clients/openai.svg" },
+  { name: "Grok", icon: "/logos/mcp-clients/x.svg" },
+  { name: "Antigravity", icon: "/logos/mcp-clients/gemini.svg" },
+  { name: "OpenCode", icon: "/logos/mcp-clients/opencode.svg" },
 ];
 
 const LogosList = ({ ariaHidden = false }: { ariaHidden?: boolean }) => (
