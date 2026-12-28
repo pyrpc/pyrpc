@@ -20,7 +20,7 @@ Classify every row as applicable or not applicable.
 
 | Surface | Check |
 |---|---|
-| `.github/workflows/test.yml` | Python packages enter CI through pytest `testpaths`; TypeScript packages enter through `npm run test --workspaces`, `npm run typecheck --workspaces --if-present`, and `npm run lint:packages` |
+| `.github/workflows/test.yml` | Python packages enter CI through pytest `testpaths`; TypeScript packages enter through `npm run test --workspaces --if-present`, `npm run typecheck --workspaces --if-present`, and `npm run lint:packages` |
 | `test-ts` build step | The workflow builds only the workspace dependencies tests need. Add a build step when the new package's tests resolve another package's `dist` |
 | `.github/workflows/publish.yml` | The package appears in the correct stage and dependency order, or its absence is reported |
 | `scripts/release.mjs` | Direct children of `packages/` are discovered automatically; confirm it finds the manifest and the Python version file when present |

@@ -219,7 +219,7 @@ jobs:
         run: npm run build --workspace=@pyrpc/client --workspace=@pyrpc/react
 
       - name: Run tests
-        run: npm run test --workspaces
+        run: npm run test --workspaces --if-present
 
       - name: Typecheck packages
         run: npm run typecheck --workspaces --if-present
